@@ -107,6 +107,11 @@ body.nostars::before{display:none}
 #list{flex:1;overflow-y:auto;padding:14px 14px 10px;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
 .empty{margin:auto;color:var(--muted);text-align:center;font-size:15px}
 .empty svg{display:block;margin:0 auto 10px;color:var(--rose)}
+.typing{align-self:flex-start;display:flex;align-items:center;gap:4px;padding:10px 14px;margin:6px 0 2px;border-radius:20px;background:var(--glass);border:1px solid var(--edge)}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:tdot 1.2s infinite ease-in-out}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 .day{align-self:center;font-size:12px;color:var(--muted);background:var(--glass);border:1px solid var(--edge);padding:3px 12px;border-radius:999px;margin:14px 0 6px}
 .row{display:flex;flex-direction:column}
 .row.first{margin-top:10px}
@@ -221,6 +226,7 @@ button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
   <div id="chats"></div>
   <button id="fab" type="button" aria-label="New chat">+</button>
   <div id="list"></div>
+  <div id="typing" class="typing hidden"><span></span><span></span><span></span></div>
   <div id="replybar" class="pbar hidden">
     <div class="info"><b id="rbName"></b><span id="rbText"></span></div>
     <button class="round small" id="rbClose" type="button" aria-label="Cancel reply">×</button>
@@ -400,7 +406,15 @@ onAuthStateChanged(auth, user => {
   }
 });
 
+let typingTimer = null;
+async function setTyping(on){
+  const u = auth.currentUser; if(!u || !cur) return;
+  try { await setDoc(doc(db, "chats", cur.id, "typing", u.uid), on ? { at: serverTimestamp() } : { at: null }, { merge:true }); }
+  catch(e){ console.error(e); }
+}
 function stopChat(){
+  clearTimeout(typingTimer); typingTimer = null;
+  setTyping(false);
   chatUnsubs.forEach(u => u()); chatUnsubs = [];
   lastSnap = null; seenMap = {}; seen = new Set(); loaded = false; selId = null;
   $("list").textContent = "";
@@ -590,6 +604,15 @@ function openChat(id){
   $("search").value = "";
   $("app").classList.remove("home");
   paintHeader(user);
+  chatUnsubs.push(onSnapshot(collection(db, "chats", id, "typing"), s => {
+    const me = auth.currentUser; if(!me) return;
+    const now = Date.now();
+    const names = s.docs
+      .filter(d => d.id !== me.uid && d.data().at && now - d.data().at.toMillis() < 6000)
+      .map(d => NAMES[d.id] || "Someone");
+    $("typing").textContent = names.length ? (cur.type === "dm" ? "Typing…" : names.join(", ") + " typing…") : "";
+    $("typing").classList.toggle("hidden", !names.length);
+  }, err => console.error(err)));
   chatUnsubs.push(onSnapshot(collection(db, "chats", id, "seen"), s => {
     seenMap = {};
     s.docs.forEach(d => { const v = d.data({ serverTimestamps:"estimate" }).seenAt; if(v) seenMap[d.id] = v.toMillis(); });
@@ -1139,7 +1162,13 @@ $("file").addEventListener("change", async () => {
 /* composer */
 const msg = $("msg");
 const grow = () => { msg.style.height = "auto"; msg.style.height = Math.min(msg.scrollHeight, 120) + "px"; };
-msg.addEventListener("input", grow);
+msg.addEventListener("input", () => {
+  grow();
+  if(!cur) return;
+  setTyping(true);
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => setTyping(false), 2500);
+});
 msg.addEventListener("keydown", e => {
   if(e.key === "Enter" && !e.shiftKey && window.matchMedia("(min-width:700px)").matches){
     e.preventDefault(); $("form").requestSubmit();
@@ -1159,6 +1188,7 @@ $("form").addEventListener("submit", async e => {
     await addDoc(collection(db, "chats", cur.id, "messages"), data);
     updateDoc(doc(db, "chats", cur.id), { last: { text: snippet(data), uid: user.uid, at: serverTimestamp() } }).catch(console.error);
     msg.value = ""; msg.style.height = "auto";
+    clearTimeout(typingTimer); setTyping(false);
     clearReply(); clearAttach();
     const l = $("list"); l.scrollTop = l.scrollHeight;
   }catch(err){
