@@ -328,4 +328,9 @@ $('#xbstage').addEventListener('click', ()=>{
 $('#xpropGo').addEventListener('click', ()=> gameScene.classList.remove('xintro'));
 const _enterGame = enterGame;
 enterGame = function(){ propT.forEach(clearTimeout); propT = []; xbv.pause(); xbv.currentTime = 0; prop.classList.remove('open','done'); gameScene.classList.add('xintro'); _enterGame(); };
+const xfont = document.createElement('style');
+xfont.textContent = `.xpt{font-family:'Great Vibes',cursive !important;font-weight:400 !important;color:var(--ink) !important}
+.xpt1{font-size:46px !important;margin-bottom:2px !important}
+.xpt2{font-size:40px !important;margin-top:6px !important;max-width:320px !important}`;
+document.head.appendChild(xfont);
 })();
