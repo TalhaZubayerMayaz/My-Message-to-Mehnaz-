@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>For Mehnaz | From 1625 Meters Away</title>
+<title>For Meiyuki | From 1625 Meters Away</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+JP:wght@700&display=swap" rel="stylesheet">
@@ -477,7 +477,7 @@ canvas#gameCv{ width:100%; height:auto; display:block; border-radius:12px; borde
           align-items:center; justify-content:center; text-align:center; padding:18px; gap:14px; }
 .gover #gMsg{ font-size:16px; line-height:1.6; max-width:230px; }
 .gover .pixel-btn{ font-size:14px; padding:10px 22px; }
-/* Eren + Mehnaz at the table */
+/* Eren + Meiyuki at the table */
 .cafe2{ position:relative; width:100%; max-width:300px; height:250px; margin-top:2px; }
 canvas.ch{ position:absolute; top:0; width:118px; height:118px; image-rendering:pixelated; z-index:1; filter:drop-shadow(0 6px 10px rgba(0,0,0,.2)); }
 canvas.ch.l{ left:14px; }
@@ -544,7 +544,7 @@ canvas.ch{ z-index:1; }
   <!-- WINDOWED CARD: every scene after the envelope lives in here -->
   <div class="window" id="windowCard" style="display:none;">
     <header class="titlebar">
-      <span class="wname">FOR MEHNAZ ♡</span>
+      <span class="wname">FOR MEIYUKI ♡</span>
       <div class="winbtns"><span>&minus;</span><span>&#9633;</span><span>&times;</span></div>
     </header>
     <div class="heart-strip">&hearts; &middot; &hearts; &middot; &hearts;</div>
@@ -553,7 +553,7 @@ canvas.ch{ z-index:1; }
 
       <!-- Ask: will you accept this letter? -->
       <section class="scene" id="scene-ask">
-        <h1 class="q">Dear Mikasa (Mehnaz) <span class="heart-em">&hearts;</span><br>Will you accept this little letter?</h1>
+        <h1 class="q">Dear Mikasa (Meiyuki) <span class="heart-em">&hearts;</span><br>Will you accept this little letter?</h1>
         <canvas id="cat" width="16" height="16"></canvas>
         <div class="btn-row" id="btnRow">
           <button class="pixel-btn" id="yesBtn">YES</button>
@@ -587,7 +587,7 @@ canvas.ch{ z-index:1; }
           <div class="ln rv">Blushing like <span class="nm">Kitagawa</span></div>
           <div class="ln rv">Possessive like <span class="nm">Esdeath</span></div>
           <div class="div rv"></div>
-          <div class="fin rv">Finally, you&rsquo;re <b>my Mehnaz</b><br>&hellip;&hellip; &hearts;</div>
+          <div class="fin rv">Finally, you&rsquo;re <b>my Meiyuki</b><br>&hellip;&hellip; &hearts;</div>
           <div class="sig rv">To You, From 1625 meters away</div>
         </div>
         <button class="pixel-btn" id="toQuestions" style="margin-top:22px; opacity:0; pointer-events:none; transition:opacity 1s ease">LET&rsquo;S BEGIN OUR DATE &hearts;</button>
@@ -676,7 +676,7 @@ canvas.ch{ z-index:1; }
           <div class="tk-top">ONE EVENING, JUST FOR US</div>
           <div class="tk-body">
             <div class="tk-big">Our Date</div>
-            <div class="tk-row"><span>FOR</span>Mehnaz</div>
+            <div class="tk-row"><span>FOR</span>Meiyuki</div>
             <div class="tk-row"><span>FROM</span>1625 meters away</div>
             <div class="tk-row"><span>SEAT</span>right next to me</div>
           </div>
@@ -693,8 +693,8 @@ canvas.ch{ z-index:1; }
 
   <!-- FULL-PAGE: envelope + cupid's arrow (opening scene) -->
   <section class="fullpage active" id="scene-envelope">
-    <h2 class="month"><span class="hrt">&hearts;</span> A Letter for Mehnaz <span class="hrt">&hearts;</span></h2>
-    <p class="story-sub">To Mikasa (Mehnaz), a little letter travelling from 1625 meters away. Pull Cupid’s string and let it find you.</p>
+    <h2 class="month"><span class="hrt">&hearts;</span> A Letter for Meiyuki <span class="hrt">&hearts;</span></h2>
+    <p class="story-sub">To Mikasa (Meiyuki), a little letter travelling from 1625 meters away. Pull Cupid’s string and let it find you.</p>
 
     <div class="envelope-wrap" id="envelopeWrap">
       <div class="envelope" id="envelope">
@@ -742,7 +742,7 @@ canvas.ch{ z-index:1; }
   <div class="ground" id="ground"></div>
   <div id="bloomMsg">
     <div class="lyrics" id="lyrics"></div>
-    <p class="l2">You’re my Mehnaz</p>
+    <p class="l2">You’re my Meiyuki</p>
     <p class="l3">To You, From 1625 meters away</p>
     <div class="enjoy">
       <p class="l4">Do you enjoy this date?</p>
@@ -880,7 +880,7 @@ function drawCat(canvas, grid){
 drawCat(document.getElementById('cat'), catNormal);
 drawCat(document.getElementById('catHappy'), catHappy);
 
-/* ================= Mehnaz (pixel version of the drawing) ================= */
+/* ================= Meiyuki (pixel version of the drawing) ================= */
 const MEH_N = [
 "...HH...........",
 "..RHHHHHHHHHH...",
@@ -1265,7 +1265,7 @@ function startServe(){
 }
 function moveShuttle(dt){
   sx += vx*dt; sy += vy*dt;
-  if(vy > 0){            // coming down towards Mehnaz
+  if(vy > 0){            // coming down towards Meiyuki
     eSw = eSw > 0 && performance.now() - eSw > SW_DUR ? -1 : eSw;
     if(sy > RY - 78 && mSw < 0) mSw = performance.now();
     if(sy >= RY-16 && sy <= RY+14 && Math.abs(sx - rx) <= 50){
@@ -1359,7 +1359,7 @@ function drawGame(){
   // Eren and his racket
   c.drawImage(erHappy ? sprEH : sprE, ex - 27, 24, 54, 54);
   drawRacket(c, ex - 19, 73, ep, true);
-  // Mehnaz and her racket
+  // Meiyuki and her racket
   c.drawImage(meHappy ? sprMH : sprM, rx - 49, RY - 18, 54, 54);
   drawRacket(c, rx, RY + 24, mp, false);
   // shuttle
