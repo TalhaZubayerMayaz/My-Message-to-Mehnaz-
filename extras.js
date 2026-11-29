@@ -43,28 +43,18 @@ const css = `
 .xvstage.sq{max-width:340px;background:#f4b8c8}
 .xvstage video{display:block;width:100%;height:auto;pointer-events:none}
 
-/* ---- badminton proposal: the ring box ---- */
+/* ---- badminton proposal: the ring-box video ---- */
 #scene-game .qprog{display:none}
 #scene-game.xintro > :not(#xprop){display:none}
 #scene-game:not(.xintro) #xprop{display:none}
 #xprop{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 0 6px}
 .xpt{font-weight:800;color:#2a1a1a;line-height:1.15;opacity:0;transform:translateY(8px);transition:opacity .8s ease,transform .8s ease}
-.xpt1{font-size:30px;margin-bottom:2px}
-.xpt2{font-size:26px;margin-top:4px;max-width:300px}
-#xprop.open .xpt1{opacity:1;transform:none;transition-delay:1s}
+.xpt1{font-size:30px;margin-bottom:6px}
+.xpt2{font-size:26px;margin-top:8px;max-width:300px}
+#xprop.open .xpt1{opacity:1;transform:none;transition-delay:.8s}
 #xprop.open .xpt2{opacity:1;transform:none;transition-delay:1.7s}
-#xbox{cursor:pointer;overflow:visible;touch-action:manipulation;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18));animation:xbob 2.4s ease-in-out infinite}
-#xprop.open #xbox{animation:none;cursor:default}
-@keyframes xbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-#xbLid{transform-origin:110px 94px;transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
-#xbLid .lidface{transition:fill .8s ease}
-#xprop.open #xbLid{transform:scaleY(-1)}
-#xprop.open #xbLid .lidface{fill:#58a894}
-#xbInside,#xbRing,#xbSpark{opacity:0;transition:opacity .4s ease .35s}
-#xbSpark{transition-delay:1.5s}
-#xbShuttle{transform:translateY(48px);opacity:0;transition:transform .9s cubic-bezier(.3,1.5,.5,1) .55s,opacity .3s ease .55s}
-#xprop.open #xbInside,#xprop.open #xbRing,#xprop.open #xbSpark,#xprop.open #xbShuttle{opacity:1}
-#xprop.open #xbShuttle{transform:none}
+#xbstage{max-width:300px;background:#e9b3c6;cursor:pointer;touch-action:manipulation}
+#xprop.open #xbstage{cursor:default}
 .xhint{font-size:12px;letter-spacing:2px;color:#b5716f;margin-top:8px;animation:heartbeat 2s ease-in-out infinite}
 #xprop.open .xhint{display:none}
 #xpropGo{display:none;margin-top:18px}
@@ -78,7 +68,7 @@ wrap.innerHTML = `
 <section class="scene" id="scene-xask">
   <div class="qprog">YOUR TURN TO ASK</div>
   <div class="bubble up" id="xaBub"><span id="xaTxt"></span></div>
-  <div class="xvstage sq"><video id="xkv" src="kiss-scene.mp4" poster="kiss-scene.jpg" playsinline preload="auto"></video></div>
+  <div class="xvstage sq"><video id="xkv" src="kiss-scene.mp4" poster="kiss-scene.jpg" playsinline muted preload="auto"></video></div>
   <div class="amblock" id="xaW">
     <textarea class="ta" id="xaAns" placeholder="Ask me anything, as many questions as you like..." maxlength="3000"></textarea>
     <button class="pixel-btn" id="xaSend" style="margin-top:12px">SUBMIT &hearts;</button>
@@ -294,7 +284,7 @@ setInterval(()=>{                     // the hall takes on the colour of what is
 
 /* ================= scarf: the generated video plays when she presses the button ================= */
 const sbox = document.createElement('div'); sbox.className = 'xvstage';
-sbox.innerHTML = '<video id="xsv" src="scarf-scene.mp4" poster="scarf-scene.jpg" playsinline preload="auto"></video>';
+sbox.innerHTML = '<video id="xsv" src="scarf-scene.mp4" poster="scarf-scene.jpg" playsinline muted preload="auto"></video>';
 $('#walkSlot').appendChild(sbox);
 const xsv = $('#xsv');
 const sBtn = $('#scarfBtn');
@@ -321,40 +311,26 @@ sBtn.addEventListener('click', ()=>{
 xsv.addEventListener('ended', scarfDone);
 wNext.addEventListener('click', ()=> nextStep());
 
-/* ================= badminton proposal: a closed ring box that opens (tap it) ================= */
+/* ================= badminton proposal: the ring-box video (tap the closed box) ================= */
 const gameScene = $('#scene-game');
 const prop = document.createElement('div'); prop.id = 'xprop';
 prop.innerHTML = `
   <div class="xpt xpt1">Will you...</div>
-  <svg id="xbox" viewBox="0 0 220 190" width="230" height="198" role="button" aria-label="open the box">
-    <ellipse cx="110" cy="183" rx="80" ry="6" fill="rgba(0,0,0,.13)"/>
-    <g id="xbInside"><rect x="48" y="98" width="124" height="32" rx="12" fill="#2f6f65" stroke="#1d2b2b" stroke-width="4"/></g>
-    <g id="xbRing"><ellipse cx="110" cy="118" rx="27" ry="10" fill="none" stroke="#e8742a" stroke-width="8"/></g>
-    <rect x="38" y="118" width="144" height="62" rx="16" fill="#7ec8b5" stroke="#1d2b2b" stroke-width="4"/>
-    <path d="M54,134 Q110,142 166,134" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="4" stroke-linecap="round"/>
-    <g id="xbLid"><rect class="lidface" x="34" y="92" width="152" height="36" rx="14" fill="#7ec8b5" stroke="#1d2b2b" stroke-width="4"/>
-      <path d="M52,104 H168" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="4" stroke-linecap="round"/></g>
-    <clipPath id="xclip"><rect x="0" y="0" width="220" height="118"/></clipPath>
-    <g clip-path="url(#xclip)"><g id="xbShuttle">
-      <path d="M96,66 L124,66 L141,128 L79,128 Z" fill="#fff" stroke="#1d2b2b" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M103,68 L98,128 M110,68 L110,128 M117,68 L122,128" fill="none" stroke="#1d2b2b" stroke-width="2.2"/>
-      <rect x="96" y="57" width="28" height="10" rx="2" fill="#d9442b" stroke="#1d2b2b" stroke-width="3"/>
-      <path d="M96,57 Q96,34 110,34 Q124,34 124,57 Z" fill="#fff" stroke="#1d2b2b" stroke-width="3.5" stroke-linejoin="round"/>
-    </g></g>
-    <g id="xbSpark" fill="none" stroke="#2f6f65" stroke-width="3" stroke-linecap="round"><path d="M110,10 L110,21"/><path d="M85,18 L91,27"/><path d="M135,18 L129,27"/></g>
-  </svg>
+  <div class="xvstage" id="xbstage"><video id="xbv" src="badminton-box.mp4" poster="badminton-box.jpg" playsinline muted preload="auto"></video></div>
   <div class="xhint">TAP THE BOX &hearts;</div>
   <div class="xpt xpt2">...play badminton with me?</div>
   <button class="pixel-btn" id="xpropGo">YES, LET'S PLAY &hearts;</button>`;
 gameScene.insertBefore(prop, gameScene.firstChild);
+const xbv = $('#xbv');
 let propT = [];
-$('#xbox').addEventListener('click', ()=>{
+$('#xbstage').addEventListener('click', ()=>{
   if(prop.classList.contains('open')) return;
   prop.classList.add('open');
-  propT.push(setTimeout(()=>{ const r = $('#xbox').getBoundingClientRect(); spawnJoyBurst(r.left + r.width/2, r.top + r.height*.35, 14); }, 900));
-  propT.push(setTimeout(()=> prop.classList.add('done'), 2800));
+  xbv.currentTime = 0; xbv.play().catch(()=>{});
+  propT.push(setTimeout(()=>{ const r = $('#xbstage').getBoundingClientRect(); spawnJoyBurst(r.left + r.width/2, r.top + r.height*.4, 14); }, 1300));
+  propT.push(setTimeout(()=> prop.classList.add('done'), 2900));     // the button also shows if the video cannot play
 });
 $('#xpropGo').addEventListener('click', ()=> gameScene.classList.remove('xintro'));
 const _enterGame = enterGame;
-enterGame = function(){ propT.forEach(clearTimeout); propT = []; prop.classList.remove('open','done'); gameScene.classList.add('xintro'); _enterGame(); };
+enterGame = function(){ propT.forEach(clearTimeout); propT = []; xbv.pause(); xbv.currentTime = 0; prop.classList.remove('open','done'); gameScene.classList.add('xintro'); _enterGame(); };
 })();
