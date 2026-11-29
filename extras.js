@@ -1,4 +1,4 @@
-/* extras.js for "For Mehnaz": the media scenes. index.html loads this after its own script.
+/* extras.js for "For Meiyuki": the media scenes. index.html loads this after its own script.
    - ask + forehead-kiss video, movie tickets (swipe to tear), cinema with seek bar, scarf video
    Everything here uses names starting with x, so it never clashes with index.html. */
 (function(){
@@ -82,7 +82,7 @@ wrap.innerHTML = `
 </section>
 <section class="scene" id="scene-xticket">
   <div class="qprog">TWO TICKETS TO A MOVIE</div>
-  <div class="xt"><div class="a"><b>CINEMA &middot; ADMIT ONE</b><div class="t">Another Love</div><div class="r">Eren &amp; Mikasa &middot; ROW H &middot; SEAT 7</div></div><div class="s"><span>MEHNAZ</span><span>&#9986; SWIPE TO TEAR &rarr;</span></div></div>
+  <div class="xt"><div class="a"><b>CINEMA &middot; ADMIT ONE</b><div class="t">Another Love</div><div class="r">Eren &amp; Mikasa &middot; ROW H &middot; SEAT 7</div></div><div class="s"><span>MEIYUKI</span><span>&#9986; SWIPE TO TEAR &rarr;</span></div></div>
   <div class="xt"><div class="a"><b>CINEMA &middot; ADMIT ONE</b><div class="t">Another Love</div><div class="r">Eren &amp; Mikasa &middot; ROW H &middot; SEAT 8</div></div><div class="s"><span>EREN</span><span>&#9986; SWIPE TO TEAR &rarr;</span></div></div>
   <div class="msg" id="xtHint" style="margin-top:6px">Drag along the dotted line to tear each ticket</div>
   <button class="pixel-btn" id="xtGo" style="display:none;margin-top:14px">ENTER THE CINEMA &hearts;</button>
@@ -112,7 +112,7 @@ nextStep = function(){
 };
 const fmt = s => { s = Math.floor(s || 0); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
 
-/* ================= Mehnaz asks, then the kiss plays (generated video, shown as if it were the scene) ================= */
+/* ================= Meiyuki asks, then the kiss plays (generated video, shown as if it were the scene) ================= */
 let xaT = 0, xaDone = false, xaSafe = 0;
 const kv = $('#xkv');
 function xaSay(t){ clearInterval(xaT); const el = $('#xaTxt'); el.textContent = ''; let i = 0; xaT = setInterval(()=>{ el.textContent = t.slice(0, ++i); if(i >= t.length) clearInterval(xaT); }, 26); }
@@ -125,7 +125,7 @@ X.xask = function(){
 $('#xaSend').addEventListener('click', ()=>{
   const t = $('#xaAns').value.trim();
   if(!t){ nextStep(); return; }
-  $('#xaSend').disabled = true; queueSend(`[Mehnaz's questions for me]\n${t}`);
+  $('#xaSend').disabled = true; queueSend(`[Meiyuki's questions for me]\n${t}`);
   $('#xaW').style.display = 'none'; $('#xaY').style.display = '';
   xaSay('I will answer these questions if you permit me to give a kiss on your forehead');
 });
