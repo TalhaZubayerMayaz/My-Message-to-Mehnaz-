@@ -18,6 +18,8 @@ const css = `
 .xt.torn .s{transform:translate(30px,80px) rotate(18deg);opacity:0;pointer-events:none}
 .xhall{position:relative;width:100%;aspect-ratio:360/340;border-radius:12px;overflow:hidden;border:3px solid #4a0d16;background:#050102;--xg:rgba(190,205,230,.45);--xg2:rgba(190,205,230,.2)}
 .xhall canvas.xl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.xhall canvas.xp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.8s ease}
+.xhall.beam canvas.xp{opacity:1}
 .xscr{position:absolute;left:14%;top:5.5%;width:72%;height:43%;overflow:hidden;border-radius:3px/6px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#f4f7fb,#cdd6e4);box-shadow:0 0 0 5px #0a0204,0 0 70px 16px var(--xg);transform:perspective(800px) rotateX(1.5deg)}
 .xscr.on{background:#000}
 .xscr video{width:100%;height:100%;object-fit:contain;display:none;cursor:pointer;background:#000}
@@ -40,6 +42,33 @@ const css = `
 .xvstage{position:relative;width:100%;max-width:440px;border-radius:14px;border:3px solid var(--coral);overflow:hidden;margin:6px 0 10px;background:#1a1240;line-height:0;box-shadow:0 8px 18px rgba(150,50,60,.18)}
 .xvstage.sq{max-width:340px;background:#f4b8c8}
 .xvstage video{display:block;width:100%;height:auto;pointer-events:none}
+
+/* ---- badminton proposal: the ring box ---- */
+#scene-game .qprog{display:none}
+#scene-game.xintro > :not(#xprop){display:none}
+#scene-game:not(.xintro) #xprop{display:none}
+#xprop{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 0 6px}
+.xpt{font-weight:800;color:#2a1a1a;line-height:1.15;opacity:0;transform:translateY(8px);transition:opacity .8s ease,transform .8s ease}
+.xpt1{font-size:30px;margin-bottom:2px}
+.xpt2{font-size:26px;margin-top:4px;max-width:300px}
+#xprop.open .xpt1{opacity:1;transform:none;transition-delay:1s}
+#xprop.open .xpt2{opacity:1;transform:none;transition-delay:1.7s}
+#xbox{cursor:pointer;overflow:visible;touch-action:manipulation;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18));animation:xbob 2.4s ease-in-out infinite}
+#xprop.open #xbox{animation:none;cursor:default}
+@keyframes xbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#xbLid{transform-origin:110px 94px;transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+#xbLid .lidface{transition:fill .8s ease}
+#xprop.open #xbLid{transform:scaleY(-1)}
+#xprop.open #xbLid .lidface{fill:#58a894}
+#xbInside,#xbRing,#xbSpark{opacity:0;transition:opacity .4s ease .35s}
+#xbSpark{transition-delay:1.5s}
+#xbShuttle{transform:translateY(48px);opacity:0;transition:transform .9s cubic-bezier(.3,1.5,.5,1) .55s,opacity .3s ease .55s}
+#xprop.open #xbInside,#xprop.open #xbRing,#xprop.open #xbSpark,#xprop.open #xbShuttle{opacity:1}
+#xprop.open #xbShuttle{transform:none}
+.xhint{font-size:12px;letter-spacing:2px;color:#b5716f;margin-top:8px;animation:heartbeat 2s ease-in-out infinite}
+#xprop.open .xhint{display:none}
+#xpropGo{display:none;margin-top:18px}
+#xprop.done #xpropGo{display:inline-block}
 `;
 const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -49,7 +78,7 @@ wrap.innerHTML = `
 <section class="scene" id="scene-xask">
   <div class="qprog">YOUR TURN TO ASK</div>
   <div class="bubble up" id="xaBub"><span id="xaTxt"></span></div>
-  <div class="xvstage sq"><video id="xkv" src="kiss-scene.mp4" poster="kiss-scene.jpg" playsinline muted preload="auto"></video></div>
+  <div class="xvstage sq"><video id="xkv" src="kiss-scene.mp4" poster="kiss-scene.jpg" playsinline preload="auto"></video></div>
   <div class="amblock" id="xaW">
     <textarea class="ta" id="xaAns" placeholder="Ask me anything, as many questions as you like..." maxlength="3000"></textarea>
     <button class="pixel-btn" id="xaSend" style="margin-top:12px">SUBMIT &hearts;</button>
@@ -72,6 +101,7 @@ wrap.innerHTML = `
   <div class="xhall" id="xhall">
     <canvas class="xl" id="xcb"></canvas>
     <div class="xscr" id="xscr"><video id="xvid" src="another-love.mp4" playsinline preload="metadata"></video><button class="pixel-btn" id="xplay">&#9654; PLAY</button></div>
+    <canvas class="xp" id="xcp"></canvas>
     <canvas class="xl" id="xcf"></canvas>
     <canvas class="xl xlt" id="xcl"></canvas>
     <div class="xglow"></div>
@@ -119,7 +149,7 @@ $('#xaNo').addEventListener('click', e=>{ e.preventDefault(); xaDodge(); });
 $('#xaNo').addEventListener('touchstart', e=>{ e.preventDefault(); xaDodge(); }, {passive:false});
 function xaFinish(){
   if($('#xaNext').style.display === '') return; clearTimeout(xaSafe);
-  xaSay('This answeres awaits you in the next scan ♥');
+  xaSay('I will add these answers on the next update of this page, so don’t lose it, my love ♥');
   const r = kv.getBoundingClientRect(); spawnJoyBurst(r.left + r.width*.55, r.top + r.height*.35, 18);
   setTimeout(()=>{ $('#xaNext').style.display = ''; }, 1500);
 }
@@ -161,7 +191,7 @@ const ROWS = [[182,.5],[198,.62],[220,.78],[248,.98],[284,1.22],[330,1.5]];
 function drawHall(){
   const W = 360, H = 340;
   const mk = cv => { cv.width = W*2; cv.height = H*2; const c = cv.getContext('2d'); c.setTransform(2,0,0,2,0,0); c.imageSmoothingEnabled = false; return c; };
-  const b = mk($('#xcb')), f = mk($('#xcf')), L = mk($('#xcl'));
+  const b = mk($('#xcb')), f = mk($('#xcf')), L = mk($('#xcl')), P = mk($('#xcp'));
   const spr = (grid, pal)=>{ const cv = document.createElement('canvas'); drawGrid(cv, grid, pal); return cv; };
   const sE = spr(BE, {H:'#3b2418', S:'#fbd9c3', J:'#a8702f'}), sM = spr(BM, {H:'#a8d8ff', h:'#6aaef0', Z:'#8e1b2b', n:'#1f3f9a'});
   let g = b.createLinearGradient(0,0,0,H); g.addColorStop(0,'#1b0509'); g.addColorStop(1,'#050102'); b.fillStyle = g; b.fillRect(0,0,W,H);
@@ -214,13 +244,19 @@ function drawHall(){
       L.fillStyle = 'rgba(255,170,80,.9)'; L.fillRect(x,y-3*s,3,3*s);
     });
   });
+  // projector: dark booth port in the back wall (always there), the beam itself only shows while the movie plays
+  b.fillStyle = '#080203'; b.fillRect(W/2-10,0,20,6);
+  P.clearRect(0,0,W,H);
+  const pg = P.createLinearGradient(0,6,0,165); pg.addColorStop(0,'rgba(215,228,250,.34)'); pg.addColorStop(.85,'rgba(215,228,250,.06)'); pg.addColorStop(1,'rgba(215,228,250,0)');
+  P.fillStyle = pg; P.beginPath(); P.moveTo(W/2-5,6); P.lineTo(W/2+5,6); P.lineTo(310,165); P.lineTo(50,165); P.closePath(); P.fill();
+  P.fillStyle = 'rgba(230,240,255,.95)'; P.fillRect(W/2-6,5,12,2);
   g = f.createRadialGradient(W/2,H*.38,H*.3,W/2,H*.38,H*.85); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.72)');
   f.fillStyle = g; f.fillRect(0,0,W,H);
 }
 const vid = $('#xvid'), scr = $('#xscr'), hallEl = $('#xhall'), seek = $('#xseek');
 let cinT = 0, seeking = false, watched = false;
 X.xcinema = function(){
-  hallEl.classList.remove('dark');
+  hallEl.classList.remove('dark','beam');
   drawHall(); clearTimeout(cinT); vid.pause(); vid.currentTime = 0; watched = false; seeking = false;
   scr.classList.remove('on'); $('#xplay').style.display = ''; $('#xnext').style.display = 'none'; $('#xreplay').style.display = 'none';
   seek.disabled = true; seek.value = 0; $('#xt0').textContent = '0:00'; $('#xseekrow').classList.remove('show');
@@ -233,7 +269,7 @@ $('#xplay').addEventListener('click', ()=>{
 });
 const XLIGHT_BEFORE = 10.2;   // seconds before the end when the hall lights come on
 const xNearEnd = ()=> vid.duration > XLIGHT_BEFORE + 3 && (vid.duration - vid.currentTime) <= XLIGHT_BEFORE;
-vid.addEventListener('play', ()=>{ if(!xNearEnd()) hallEl.classList.add('dark'); });   // movie on: lights off, only the screen glows
+vid.addEventListener('play', ()=>{ hallEl.classList.add('beam'); if(!xNearEnd()) hallEl.classList.add('dark'); });   // movie on: lights off, only the screen glows
 vid.addEventListener('click', ()=>{ vid.paused ? vid.play() : vid.pause(); });
 vid.addEventListener('loadedmetadata', ()=>{ $('#xt1').textContent = fmt(vid.duration); });
 vid.addEventListener('timeupdate', ()=>{
@@ -241,7 +277,7 @@ vid.addEventListener('timeupdate', ()=>{
   $('#xt0').textContent = fmt(vid.currentTime);
   if(!vid.paused && !vid.ended) hallEl.classList.toggle('dark', !xNearEnd());   // lights come back 10.2s before THE END
 });
-vid.addEventListener('ended', ()=>{ hallEl.classList.remove('dark');       // THE END: all the lights stay on
+vid.addEventListener('ended', ()=>{ hallEl.classList.remove('dark','beam');       // THE END: all the lights stay on, projector off
    watched = true; seek.disabled = false; $('#xnext').style.display = ''; $('#xreplay').style.display = ''; $('#xhint').innerHTML = 'Drag the bar to watch any moment again &hearts;'; });
 seek.addEventListener('input', ()=>{ if(!watched) return; seeking = true; vid.currentTime = seek.value / 1000 * vid.duration; });
 seek.addEventListener('change', ()=>{ seeking = false; if(watched) vid.play().catch(()=>{}); });
@@ -258,7 +294,7 @@ setInterval(()=>{                     // the hall takes on the colour of what is
 
 /* ================= scarf: the generated video plays when she presses the button ================= */
 const sbox = document.createElement('div'); sbox.className = 'xvstage';
-sbox.innerHTML = '<video id="xsv" src="scarf-scene.mp4" poster="scarf-scene.jpg" playsinline muted preload="auto"></video>';
+sbox.innerHTML = '<video id="xsv" src="scarf-scene.mp4" poster="scarf-scene.jpg" playsinline preload="auto"></video>';
 $('#walkSlot').appendChild(sbox);
 const xsv = $('#xsv');
 const sBtn = $('#scarfBtn');
@@ -284,4 +320,41 @@ sBtn.addEventListener('click', ()=>{
 });
 xsv.addEventListener('ended', scarfDone);
 wNext.addEventListener('click', ()=> nextStep());
+
+/* ================= badminton proposal: a closed ring box that opens (tap it) ================= */
+const gameScene = $('#scene-game');
+const prop = document.createElement('div'); prop.id = 'xprop';
+prop.innerHTML = `
+  <div class="xpt xpt1">Will you...</div>
+  <svg id="xbox" viewBox="0 0 220 190" width="230" height="198" role="button" aria-label="open the box">
+    <ellipse cx="110" cy="183" rx="80" ry="6" fill="rgba(0,0,0,.13)"/>
+    <g id="xbInside"><rect x="48" y="98" width="124" height="32" rx="12" fill="#2f6f65" stroke="#1d2b2b" stroke-width="4"/></g>
+    <g id="xbRing"><ellipse cx="110" cy="118" rx="27" ry="10" fill="none" stroke="#e8742a" stroke-width="8"/></g>
+    <rect x="38" y="118" width="144" height="62" rx="16" fill="#7ec8b5" stroke="#1d2b2b" stroke-width="4"/>
+    <path d="M54,134 Q110,142 166,134" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="4" stroke-linecap="round"/>
+    <g id="xbLid"><rect class="lidface" x="34" y="92" width="152" height="36" rx="14" fill="#7ec8b5" stroke="#1d2b2b" stroke-width="4"/>
+      <path d="M52,104 H168" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="4" stroke-linecap="round"/></g>
+    <clipPath id="xclip"><rect x="0" y="0" width="220" height="118"/></clipPath>
+    <g clip-path="url(#xclip)"><g id="xbShuttle">
+      <path d="M96,66 L124,66 L141,128 L79,128 Z" fill="#fff" stroke="#1d2b2b" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M103,68 L98,128 M110,68 L110,128 M117,68 L122,128" fill="none" stroke="#1d2b2b" stroke-width="2.2"/>
+      <rect x="96" y="57" width="28" height="10" rx="2" fill="#d9442b" stroke="#1d2b2b" stroke-width="3"/>
+      <path d="M96,57 Q96,34 110,34 Q124,34 124,57 Z" fill="#fff" stroke="#1d2b2b" stroke-width="3.5" stroke-linejoin="round"/>
+    </g></g>
+    <g id="xbSpark" fill="none" stroke="#2f6f65" stroke-width="3" stroke-linecap="round"><path d="M110,10 L110,21"/><path d="M85,18 L91,27"/><path d="M135,18 L129,27"/></g>
+  </svg>
+  <div class="xhint">TAP THE BOX &hearts;</div>
+  <div class="xpt xpt2">...play badminton with me?</div>
+  <button class="pixel-btn" id="xpropGo">YES, LET'S PLAY &hearts;</button>`;
+gameScene.insertBefore(prop, gameScene.firstChild);
+let propT = [];
+$('#xbox').addEventListener('click', ()=>{
+  if(prop.classList.contains('open')) return;
+  prop.classList.add('open');
+  propT.push(setTimeout(()=>{ const r = $('#xbox').getBoundingClientRect(); spawnJoyBurst(r.left + r.width/2, r.top + r.height*.35, 14); }, 900));
+  propT.push(setTimeout(()=> prop.classList.add('done'), 2800));
+});
+$('#xpropGo').addEventListener('click', ()=> gameScene.classList.remove('xintro'));
+const _enterGame = enterGame;
+enterGame = function(){ propT.forEach(clearTimeout); propT = []; prop.classList.remove('open','done'); gameScene.classList.add('xintro'); _enterGame(); };
 })();
