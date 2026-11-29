@@ -234,19 +234,14 @@ function drawHall(){
       L.fillStyle = 'rgba(255,170,80,.9)'; L.fillRect(x,y-3*s,3,3*s);
     });
   });
-  // projector: dark booth port in the back wall (always there), the beam itself only shows while the movie plays
-  b.fillStyle = '#080203'; b.fillRect(W/2-10,0,20,6);
-  P.clearRect(0,0,W,H);
-  const pg = P.createLinearGradient(0,6,0,165); pg.addColorStop(0,'rgba(215,228,250,.34)'); pg.addColorStop(.85,'rgba(215,228,250,.06)'); pg.addColorStop(1,'rgba(215,228,250,0)');
-  P.fillStyle = pg; P.beginPath(); P.moveTo(W/2-5,6); P.lineTo(W/2+5,6); P.lineTo(310,165); P.lineTo(50,165); P.closePath(); P.fill();
-  P.fillStyle = 'rgba(230,240,255,.95)'; P.fillRect(W/2-6,5,12,2);
+  P.clearRect(0,0,W,H);   // no projector beam: while the movie plays only the screen gives light
   g = f.createRadialGradient(W/2,H*.38,H*.3,W/2,H*.38,H*.85); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.72)');
   f.fillStyle = g; f.fillRect(0,0,W,H);
 }
 const vid = $('#xvid'), scr = $('#xscr'), hallEl = $('#xhall'), seek = $('#xseek');
 let cinT = 0, seeking = false, watched = false;
 X.xcinema = function(){
-  hallEl.classList.remove('dark','beam');
+  hallEl.classList.remove('dark');
   drawHall(); clearTimeout(cinT); vid.pause(); vid.currentTime = 0; watched = false; seeking = false;
   scr.classList.remove('on'); $('#xplay').style.display = ''; $('#xnext').style.display = 'none'; $('#xreplay').style.display = 'none';
   seek.disabled = true; seek.value = 0; $('#xt0').textContent = '0:00'; $('#xseekrow').classList.remove('show');
@@ -259,7 +254,7 @@ $('#xplay').addEventListener('click', ()=>{
 });
 const XLIGHT_BEFORE = 10.2;   // seconds before the end when the hall lights come on
 const xNearEnd = ()=> vid.duration > XLIGHT_BEFORE + 3 && (vid.duration - vid.currentTime) <= XLIGHT_BEFORE;
-vid.addEventListener('play', ()=>{ hallEl.classList.add('beam'); if(!xNearEnd()) hallEl.classList.add('dark'); });   // movie on: lights off, only the screen glows
+vid.addEventListener('play', ()=>{ if(!xNearEnd()) hallEl.classList.add('dark'); });   // movie on: lights off, only the screen glows
 vid.addEventListener('click', ()=>{ vid.paused ? vid.play() : vid.pause(); });
 vid.addEventListener('loadedmetadata', ()=>{ $('#xt1').textContent = fmt(vid.duration); });
 vid.addEventListener('timeupdate', ()=>{
@@ -267,7 +262,7 @@ vid.addEventListener('timeupdate', ()=>{
   $('#xt0').textContent = fmt(vid.currentTime);
   if(!vid.paused && !vid.ended) hallEl.classList.toggle('dark', !xNearEnd());   // lights come back 10.2s before THE END
 });
-vid.addEventListener('ended', ()=>{ hallEl.classList.remove('dark','beam');       // THE END: all the lights stay on, projector off
+vid.addEventListener('ended', ()=>{ hallEl.classList.remove('dark');       // THE END: all the lights stay on, projector off
    watched = true; seek.disabled = false; $('#xnext').style.display = ''; $('#xreplay').style.display = ''; $('#xhint').innerHTML = 'Drag the bar to watch any moment again &hearts;'; });
 seek.addEventListener('input', ()=>{ if(!watched) return; seeking = true; vid.currentTime = seek.value / 1000 * vid.duration; });
 seek.addEventListener('change', ()=>{ seeking = false; if(watched) vid.play().catch(()=>{}); });
