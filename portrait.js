@@ -6,26 +6,26 @@ if(typeof FLOW === 'undefined' || typeof nextStep === 'undefined'){ console.erro
 const fl = document.createElement('link'); fl.rel = 'stylesheet';
 fl.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Dancing+Script:wght@600&display=swap';
 document.head.appendChild(fl);
-const st = document.createElement('style'); st.textContent = "\n#xpo{position:fixed;inset:0;z-index:90;display:none;background:#0b0b0c;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n#xpo.on{display:block}\nhtml.xpo-on .stage,html.xpo-on .heart-particle,html.xpo-on .burst-heart{visibility:hidden}\nhtml.xpo-on #bg{display:none}\n#xpo canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}\n#xpo #xhint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;font:11px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#8a8a90;letter-spacing:.14em;padding:0 12px;text-transform:uppercase;transition:opacity 1.4s;pointer-events:none;z-index:3}\n@media (max-width:600px){#xpo #xhint{font-size:9.5px;letter-spacing:.06em}}\n#xpo #xq{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 7vw calc(70px + env(safe-area-inset-bottom,0px));box-sizing:border-box;text-align:center}\n#xpo #xq.instant,#xpo #xq.instant *{transition:none !important;animation:none !important}\n#xpo .moon{width:clamp(64px,13vmin,120px);aspect-ratio:1;border-radius:50%;margin-bottom:clamp(14px,4vh,40px);background:radial-gradient(circle at 36% 34%,#fffdf0 0%,#ffeeb8 48%,#e9c873 100%);box-shadow:0 0 36px 8px rgba(255,236,170,.38),0 0 120px 40px rgba(255,170,200,.16);opacity:0;transform:translateY(44px) scale(.7);transition:opacity 2.2s ease,transform 2.8s cubic-bezier(.2,.7,.2,1)}\n#xpo #xq.show .moon{opacity:1;transform:none;animation:xpulse 4.5s ease-in-out 2.8s infinite}\n@keyframes xpulse{0%,100%{box-shadow:0 0 36px 8px rgba(255,236,170,.38),0 0 120px 40px rgba(255,170,200,.16)}50%{box-shadow:0 0 52px 14px rgba(255,236,170,.55),0 0 150px 56px rgba(255,170,200,.24)}}\n#xpo .ln{margin:.12em 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-style:italic;font-weight:600;font-size:clamp(26px,min(6.4vw,7vh),62px);line-height:1.2;color:#fdf1f4;text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6);text-wrap:balance}\n#xpo .w{display:inline-block;opacity:0;transform:translateY(18px) scale(.96);filter:blur(9px);transition:opacity 1.2s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1.2s ease;transition-delay:calc(var(--i) * 1s + 1.3s)}\n#xpo #xq.show .w{opacity:1;transform:none;filter:blur(0)}\n#xpo .gold{color:#ffe7a1}\n#xpo .pink{color:#ffb3c6}\n#xpo #xq.show .gold{animation:xgold 3.4s ease-in-out 4.5s infinite}\n#xpo #xq.show .pink{animation:xpink 3.4s ease-in-out 6s infinite}\n@keyframes xgold{0%,100%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 10px rgba(255,226,140,.15)}50%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 24px rgba(255,226,140,.85)}}\n@keyframes xpink{0%,100%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 10px rgba(255,150,185,.15)}50%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 24px rgba(255,150,185,.85)}}\n#xpo .sig{margin-top:clamp(16px,4.5vh,44px);font-family:'Dancing Script','Segoe Script',cursive;font-weight:600;font-size:clamp(17px,3vmin,26px);color:#ffc9d6;letter-spacing:.03em;text-shadow:0 2px 14px rgba(0,0,0,.85);opacity:0;transform:translateY(10px);transition:opacity 1.8s ease,transform 1.8s ease}\n#xpo #xq.show .sig{opacity:.95;transform:none;transition-delay:var(--sd)}\n#xpo #xfinal{position:absolute;z-index:4;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;padding:11px 20px;font:800 13px 'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--red,#e23b4e);background:#fff8f4;border:3px dashed var(--coral,#d97b73);border-radius:8px;box-shadow:0 4px 0 rgba(217,123,115,.4);cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1.4s ease;touch-action:manipulation;white-space:nowrap}\n#xpo #xfinal.on{opacity:1;pointer-events:auto}\n#xpo #xfinal:active{transform:translateX(-50%) translateY(2px)}\n@media (max-height:480px){#xpo #xfinal{left:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:none;padding:8px 14px;font-size:12px}#xpo #xfinal:active{transform:translateY(2px)}#xpo #xq{padding-bottom:24px}}\n"; document.head.appendChild(st);
+const st = document.createElement('style'); st.textContent = "\n#xpo{position:fixed;inset:0;z-index:90;display:none;background:#0b0b0c;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n#xpo.on{display:block}\nhtml.xpo-on .stage,html.xpo-on .heart-particle,html.xpo-on .burst-heart{visibility:hidden}\nhtml.xpo-on #bg{display:none}\n#xpo canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}\n#xpo #xhint{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top,0px));text-align:center;font:11px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#8a8a90;letter-spacing:.14em;padding:0 12px;text-transform:uppercase;transition:opacity 1.4s;pointer-events:none;z-index:3}\n@media (max-width:600px){#xpo #xhint{font-size:9.5px;letter-spacing:.06em}}\n#xpo #xq{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 7vw calc(130px + env(safe-area-inset-bottom,0px));box-sizing:border-box;text-align:center}\n#xpo #xq.instant,#xpo #xq.instant *{transition:none !important;animation:none !important}\n#xpo .moon{width:clamp(64px,13vmin,120px);aspect-ratio:1;border-radius:50%;margin-bottom:clamp(14px,4vh,40px);background:radial-gradient(circle at 36% 34%,#fffdf0 0%,#ffeeb8 48%,#e9c873 100%);box-shadow:0 0 36px 8px rgba(255,236,170,.38),0 0 120px 40px rgba(255,170,200,.16);opacity:0;transform:translateY(44px) scale(.7);transition:opacity 2.2s ease,transform 2.8s cubic-bezier(.2,.7,.2,1)}\n#xpo #xq.show .moon{opacity:1;transform:none;animation:xpulse 4.5s ease-in-out 2.8s infinite}\n@keyframes xpulse{0%,100%{box-shadow:0 0 36px 8px rgba(255,236,170,.38),0 0 120px 40px rgba(255,170,200,.16)}50%{box-shadow:0 0 52px 14px rgba(255,236,170,.55),0 0 150px 56px rgba(255,170,200,.24)}}\n#xpo .ln{margin:.12em 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-style:italic;font-weight:600;font-size:clamp(26px,min(6.4vw,7vh),62px);line-height:1.2;color:#fdf1f4;text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6);text-wrap:balance}\n#xpo .w{display:inline-block;opacity:0;transform:translateY(18px) scale(.96);filter:blur(9px);transition:opacity 1.2s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1.2s ease;transition-delay:calc(var(--i) * 1s + 1.3s)}\n#xpo #xq.show .w{opacity:1;transform:none;filter:blur(0)}\n#xpo .gold{color:#ffe7a1}\n#xpo .pink{color:#ffb3c6}\n#xpo #xq.show .gold{animation:xgold 3.4s ease-in-out 4.5s infinite}\n#xpo #xq.show .pink{animation:xpink 3.4s ease-in-out 6s infinite}\n@keyframes xgold{0%,100%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 10px rgba(255,226,140,.15)}50%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 24px rgba(255,226,140,.85)}}\n@keyframes xpink{0%,100%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 10px rgba(255,150,185,.15)}50%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 24px rgba(255,150,185,.85)}}\n#xpo .sig{margin-top:clamp(16px,4.5vh,44px);font-family:'Dancing Script','Segoe Script',cursive;font-weight:600;font-size:clamp(17px,3vmin,26px);color:#ffc9d6;letter-spacing:.03em;text-shadow:0 2px 14px rgba(0,0,0,.85);opacity:0;transform:translateY(10px);transition:opacity 1.8s ease,transform 1.8s ease}\n#xpo #xq.show .sig{opacity:.95;transform:none;transition-delay:var(--sd)}\n#xpo #xbar{position:absolute;z-index:4;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity 1.4s ease}\n#xpo #xbar.on{opacity:1;pointer-events:auto}\n#xpo #xfinal{box-sizing:border-box;padding:11px 20px;font:800 13px 'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--red,#e23b4e);background:#fff8f4;border:3px dashed var(--coral,#d97b73);border-radius:8px;box-shadow:0 4px 0 rgba(217,123,115,.4);cursor:pointer;touch-action:manipulation;white-space:nowrap}\n#xpo #xfinal:active{transform:translateY(2px)}\n#xpo #xagain{box-sizing:border-box;padding:8px 14px;font:700 11px 'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#ffc9d6;background:rgba(11,11,12,.6);border:1px dashed rgba(255,201,214,.65);border-radius:8px;cursor:pointer;touch-action:manipulation;white-space:nowrap}\n#xpo #xagain:active{transform:translateY(1px)}\n@media (max-height:480px){#xpo #xbar{left:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:none;flex-direction:row-reverse;gap:10px}#xpo #xfinal{padding:8px 14px;font-size:12px}#xpo #xq{padding-bottom:24px}}\n"; document.head.appendChild(st);
 const ov = document.createElement('div'); ov.id = 'xpo';
 ov.innerHTML = '<canvas></canvas><div id="xq"><div class="moon"></div><div id="xqtext"></div><div class="sig" id="xsig">&mdash; from 1625 meters away</div></div>' +
   '<div id="xhint">move to touch &middot; tap to scatter &middot; double-tap to replay</div>' +
-  '<button id="xfinal" type="button">my final message to you \u2665</button>';
+  '<div id="xbar"><button id="xfinal" type="button">my final message to you \u2665</button><button id="xagain" type="button">\u21bb see the picture again</button></div>';
 document.body.appendChild(ov);
 
 /* ---------- the portrait engine (scoped) ---------- */
 
   // ---------- settings you can tweak ----------
   const FONT_DESKTOP = 5.5;    // smaller = finer picture (heavier on weak phones)
-  const FONT_MOBILE  = 4.8;
-  const MAX_CELLS    = 60000;  // safety cap so big screens stay smooth
-  const MAX_CELLS_MOBILE = 38000;
+  const FONT_MOBILE  = 5.2;
+  const MAX_CELLS    = 32000;  // safety cap so big screens stay smooth
+  const MAX_CELLS_MOBILE = 15000;
   const REPEL_RADIUS = 85;     // mouse / finger push area (px)
   const REPEL_POWER  = 3.2;
   const GAMMA        = 0.75;   // higher = darker mid-tones
   const LOCAL        = 0.35;   // detail boost (0 = off)
-  const BUILD_TIME   = 4.4;    // seconds the picture takes to build itself (bigger = slower)
-  const DISSOLVE_AT  = 18;     // when the picture starts to drift away (bigger = stays longer)
+  const BUILD_TIME   = 3.4;    // seconds the picture takes to build itself (bigger = slower)
+  const DISSOLVE_AT  = 9;     // when the picture starts to drift away (bigger = stays longer)
   const QUOTE_AT     = DISSOLVE_AT + 2.6;   // when the quote scene begins (on its own, no picture behind)
   const LEVELS       = 10;     // colour steps per channel
   // --------------------------------------------
@@ -38,11 +38,11 @@ document.body.appendChild(ov);
 
   let ON = false, SD = 9;
   const cv = ov.querySelector('canvas');
-  const ctx = cv.getContext('2d');
-  const hint = ov.querySelector('#xhint'), fb = ov.querySelector('#xfinal');
+  const ctx = cv.getContext('2d', { alpha: false });
+  const hint = ov.querySelector('#xhint'), fb = ov.querySelector('#xfinal'), rb = ov.querySelector('#xagain'), bar = ov.querySelector('#xbar');
   const q = ov.querySelector('#xq');
   const sig = ov.querySelector('#xsig');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 600 ? 1.5 : 2);
   const RAMP = ['.', ',', ':', ';', '-', '=', '+', '*', 'x', '#', '%', '@'];
   const NR = RAMP.length;
   const ACOLS = 120;
@@ -78,7 +78,8 @@ document.body.appendChild(ov);
   }
 
   // ---------- state ----------
-  let W, H, cw, ch, tw, th, atlas;
+  let W, H, cw, ch, tw, th, atlas, stat, sctx, settled = false, lastAct = 0, maxDL = 5, QL = 0, ema = 16;
+  const QMUL = [1, 0.65, 0.45];
   let N = 0, X, Y, VX, VY, HX, HY, DL, CI, CU, TILE;
   let t0 = performance.now(), last = t0;
   let mx = -9999, my = -9999;
@@ -125,9 +126,12 @@ document.body.appendChild(ov);
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
+    ctx.imageSmoothingEnabled = false;
+    stat = document.createElement('canvas'); stat.width = cv.width; stat.height = cv.height;
+    sctx = stat.getContext('2d', { alpha: false }); sctx.imageSmoothingEnabled = false; settled = false;
 
     let fs = W < 600 ? FONT_MOBILE : FONT_DESKTOP;
-    fs = Math.max(fs, Math.sqrt((W * H) / (0.6 * (W < 600 ? MAX_CELLS_MOBILE : MAX_CELLS))));
+    fs = Math.max(fs, Math.sqrt((W * H) / (0.6 * ((W < 600 ? MAX_CELLS_MOBILE : MAX_CELLS) * QMUL[QL]))));
     cw = fs * 0.6; ch = fs;
 
     // the picture fills the whole screen ("cover"): crop what does not fit
@@ -232,7 +236,7 @@ document.body.appendChild(ov);
   function replay() {
     if (!N) return;
     hideQuote();
-    quoteOn = false; qp = 0; dissolving = false; pa = 1;
+    quoteOn = false; qp = 0; dissolving = false; pa = 1; settled = false; maxDL = BUILD_TIME + 1.1; lastAct = performance.now();
     for (let i = 0; i < N; i++) {
       const a = Math.random() * Math.PI * 2;
       const dist = 60 + Math.random() * 320;
@@ -261,6 +265,31 @@ document.body.appendChild(ov);
   }
 
   const smooth = x => x * x * (3 - 2 * x);
+  function enterSettled() {
+    sctx.fillStyle = '#0b0b0c'; sctx.fillRect(0, 0, stat.width, stat.height);
+    for (let i = 0; i < N; i++) {
+      X[i] = HX[i]; Y[i] = HY[i]; VX[i] = 0; VY[i] = 0;
+      const tile = TILE[i];
+      sctx.drawImage(atlas, (tile % ACOLS) * tw, Math.floor(tile / ACOLS) * th, tw, th, Math.round(HX[i] * dpr), Math.round(HY[i] * dpr), tw, th);
+    }
+    settled = true;
+  }
+  const OVN = 320, ovi = new Int32Array(OVN).fill(-1); let ovp = 0;
+  function staticFrame() {
+    ctx.drawImage(stat, 0, 0);
+    for (let n = 0; n < 12; n++) {          // the living flicker: a few characters change, the latest 320 keep their change
+      const i = (Math.random() * N) | 0;
+      TILE[i] = Math.random() < 0.5 ? CU[i] * NR + CI[i] : CU[i] * NR + Math.min(NR - 1, Math.max(0, CI[i] + (Math.random() < 0.5 ? -1 : 1)));
+      ovi[ovp] = i; ovp = (ovp + 1) % OVN;
+    }
+    ctx.fillStyle = '#0b0b0c';
+    for (let j = 0; j < OVN; j++) {
+      const i = ovi[j]; if (i < 0) continue;
+      const px = Math.round(HX[i] * dpr), py = Math.round(HY[i] * dpr), tile = TILE[i];
+      ctx.fillRect(px, py, tw, th);
+      ctx.drawImage(atlas, (tile % ACOLS) * tw, Math.floor(tile / ACOLS) * th, tw, th, px, py, tw, th);
+    }
+  }
 
   function frame(now) {
     if (!ON) return;
@@ -270,12 +299,14 @@ document.body.appendChild(ov);
     last = now;
     const f = dt * 60;
     const t = (now - t0) / 1000;
+    ema += (dt * 1000 - ema) * 0.06;
+    if (t > 1 && t < 7 && ema > 30 && QL < 2 && !dissolving) { QL++; ema = 16; build(); return; }   // phone too slow: fewer characters
     const k = (dissolving ? 0 : 0.035) * f, damp = Math.pow(dissolving ? 0.965 : 0.84, f);
     const R2 = REPEL_RADIUS * REPEL_RADIUS;
 
     // timeline: build -> hold -> picture drifts away -> quote scene on its own
     if (!dissolving && t > DISSOLVE_AT) {
-      dissolving = true; dsT = now;
+      dissolving = true; settled = false; dsT = now;
       const cx = W / 2, cy = H / 2;
       for (let i = 0; i < N; i++) {
         const dx = X[i] - cx, dy = Y[i] - cy, dd = Math.hypot(dx, dy) + 1;
@@ -284,9 +315,10 @@ document.body.appendChild(ov);
         VY[i] += (dy / dd) * p - Math.random() * 1.5;
       }
     }
+    if (!settled && !dissolving && !quoteOn && t > maxDL + 2 && now - lastAct > 1500) enterSettled();
     pa = dissolving ? 1 - smooth(Math.min(1, (now - dsT) / 3600)) : 1;
     if (!quoteOn && t > QUOTE_AT) { quoteOn = true; quoteT = now; q.classList.add('show'); }
-    if (quoteOn && now - quoteT > (SD + 1.8) * 1000) fb.classList.add('on');   // the 'final message' button, once the quote is done
+    if (quoteOn && now - quoteT > (SD + 1.8) * 1000) bar.classList.add('on');   // the buttons, once the quote is done
     if (quoteOn) qp = Math.min(1, (now - quoteT) / 2200);
 
     // living flicker
@@ -297,6 +329,7 @@ document.body.appendChild(ov);
     }
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (settled) { staticFrame(); return; }   // picture at rest: one blit instead of thousands of draws
     ctx.fillStyle = '#0b0b0c';
     ctx.fillRect(0, 0, cv.width, cv.height);
     if (qp > 0 && bgGrad) {
@@ -361,10 +394,11 @@ document.body.appendChild(ov);
 
   // ---------- interaction ----------
   let lastDown = 0, lastX = 0, lastY = 0;
-  ov.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+  ov.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; lastAct = performance.now(); settled = false; });
   ov.addEventListener('pointerdown', e => {
-    if (e.target.closest('#xfinal')) return;
+    if (e.target.closest('#xbar')) return;
     const now = performance.now();
+    lastAct = now; settled = false;
     const dbl = now - lastDown < 350 && Math.hypot(e.clientX - lastX, e.clientY - lastY) < 60;
     lastDown = now; lastX = e.clientX; lastY = e.clientY;
     mx = e.clientX; my = e.clientY;
@@ -397,10 +431,11 @@ if(pre) pre.addEventListener('click', ()=>{ loadData().catch(()=>{}); });
 /* ---------- flow: after the ticket, before the bloom ---------- */
 async function enter(){
   try{ await loadData(); await loadImg(); }catch(e){ nextStep(); return; }   // could not load: just carry on
-  fb.classList.remove('on'); mx = my = -9999;
+  bar.classList.remove('on'); mx = my = -9999;
   ov.style.pointerEvents = ''; document.documentElement.classList.add('xpo-on');   // hide the page behind
   ov.classList.add('on'); ON = true; last = performance.now(); build(); requestAnimationFrame(frame);
 }
+rb.addEventListener('click', ()=>{ replay(); });
 fb.addEventListener('click', ()=>{
   ov.style.pointerEvents = 'none';
   nextStep();                       // the bloom fades in ON TOP of the portrait, so nothing else shows in between
