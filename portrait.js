@@ -17,17 +17,19 @@ document.body.appendChild(ov);
 
   // ---------- settings you can tweak ----------
   const FONT_DESKTOP = 5.5;    // smaller = finer picture (heavier on weak phones)
-  const FONT_MOBILE  = 3.6;    // the whole picture is shown, so on a phone it is smaller: finer letters keep the detail
+  const FONT_MOBILE  = 4.2;    // the whole picture is shown, so on a phone it is smaller: finer letters keep the detail
   const MAX_CELLS    = 60000;  // safety cap so big screens stay smooth
-  const MAX_CELLS_MOBILE = 38000;
+  const MAX_CELLS_MOBILE = 26000;
   const REPEL_RADIUS = 85;     // mouse / finger push area (px)
   const REPEL_POWER  = 3.2;
-  const GAMMA        = 0.75;   // higher = darker mid-tones
+  const GAMMA        = 0.6;    // higher = darker mid-tones
   const LOCAL        = 0.35;   // detail boost (0 = off)
-  const BUILD_TIME   = 0.9;    // the picture is fully built about 2 seconds after the start (bigger = slower)
-  const DISSOLVE_AT  = 4.2;    // seconds after the start when the picture starts to drift away (build ~2s + hold ~2s)
+  const BUILD_TIME   = 1.6;    // the picture is fully built about 3 seconds after the start (bigger = slower)
+  const DISSOLVE_AT  = 6;      // seconds after the start when the picture starts to drift away (build ~3s + hold 3s)
   const DISSOLVE_TIME = 2.0;   // seconds the picture takes to dissolve completely
   const QUOTE_AT     = DISSOLVE_AT + 1.3;   // when the quote scene begins (the picture is almost gone by then)
+  const FRAME_ASPECT = 9 / 16;   // the picture is cropped to this shape (9:16, like a phone screen)
+  const CROP_FOCUS_X = 0.555;    // which part of a wide photo stays in the frame: 0 = left edge, 0.5 = middle, 1 = right edge
   const LEVELS       = 10;     // colour steps per channel
   // --------------------------------------------
 
@@ -133,8 +135,12 @@ document.body.appendChild(ov);
 
     // the WHOLE picture is shown, fitted to the screen (phone, tablet or laptop)
     const iw = img.naturalWidth, ih = img.naturalHeight;
-    const scale = Math.min(W / iw, H / ih) * 0.96;
-    const dispW = iw * scale, dispH = ih * scale;
+    // crop the photo to a 9:16 frame (like a phone screen), then fit that frame to the screen
+    let sw, sh, sx, sy;
+    if (iw / ih > FRAME_ASPECT) { sh = ih; sw = ih * FRAME_ASPECT; sy = 0; sx = Math.min(iw - sw, Math.max(0, iw * CROP_FOCUS_X - sw / 2)); }
+    else { sw = iw; sh = iw / FRAME_ASPECT; sx = 0; sy = (ih - sh) / 2; }
+    const scale = Math.min(W / sw, H / sh) * 0.96;
+    const dispW = sw * scale, dispH = sh * scale;
 
     let fs = W < 600 ? FONT_MOBILE : FONT_DESKTOP;
     fs = Math.max(fs / Math.sqrt(QMUL[QL]), Math.sqrt((dispW * dispH) / (0.6 * ((W < 600 ? MAX_CELLS_MOBILE : MAX_CELLS) * QMUL[QL]))));
@@ -149,7 +155,7 @@ document.body.appendChild(ov);
     const sc = s.getContext('2d', { willReadFrequently: true });
     sc.imageSmoothingEnabled = true;
     sc.imageSmoothingQuality = 'high';
-    sc.drawImage(img, 0, 0, iw, ih, 0, 0, cols, rows);
+    sc.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
     const d = sc.getImageData(0, 0, cols, rows).data;
 
     // brightness: mix of luma and strongest colour channel (keeps the red scarf bright)
@@ -164,13 +170,13 @@ document.body.appendChild(ov);
     const blur = boxBlur(base, cols, rows, Math.max(2, Math.round(cols / 30)));
     const lum = new Float32Array(cols * rows);
     for (let i = 0; i < lum.length; i++) {
-      const lift = Math.pow(base[i], 0.7);                 // brighten the shadows
+      const lift = Math.pow(base[i], 0.55);                 // brighten the shadows
       const detail = 0.5 + (base[i] - blur[i]) * 2.0 * Math.min(1, base[i] / 0.3);
       lum[i] = (1 - LOCAL) * lift + LOCAL * detail;
     }
     const sorted = Float32Array.from(lum).sort();
     const lo = sorted[Math.floor(sorted.length * 0.02)];
-    const hi = sorted[Math.floor(sorted.length * 0.98)];
+    const hi = sorted[Math.floor(sorted.length * 0.94)];
     const span = Math.max(0.05, hi - lo);
 
     const hx = [], hy = [], ci = [], cu = [];
@@ -182,13 +188,16 @@ document.body.appendChild(ov);
         let l = (lum[idx] - lo) / span;
         l = Math.pow(Math.min(1, Math.max(0, l)), GAMMA);
         // truly dark areas (black background / hair) stay empty
-        l *= Math.min(1, Math.max(0, (base[idx] - 0.03) / 0.1));
+        l *= Math.min(1, Math.max(0, (base[idx] - 0.02) / 0.08));
+        // soft fade at the edges of the frame, so the 9:16 crop never shows a hard cut
+        const ex = Math.min(c, cols - 1 - c) / (cols * 0.07), ey = Math.min(r, rows - 1 - r) / (rows * 0.03);
+        const ef = Math.min(1, ex, ey); l *= ef * ef * (3 - 2 * ef);
         if (l < 0.07) continue;
 
         // colour of this cell: the photo's own colour, brightened by how bright the cell is
         const R = d[idx * 4] / 255, G = d[idx * 4 + 1] / 255, B = d[idx * 4 + 2] / 255;
         const v = Math.max(R, G, B);
-        const k = Math.min(3.6, (0.72 + 0.45 * l) / Math.max(v, 0.3));
+        const k = Math.min(4.2, (0.92 + 0.5 * l) / Math.max(v, 0.3));
         let qr = Math.round(Math.min(1, R * k) * lv);
         let qg = Math.round(Math.min(1, G * k) * lv);
         let qb = Math.round(Math.min(1, B * k) * lv);
@@ -237,14 +246,14 @@ document.body.appendChild(ov);
   function replay() {
     if (!N) return;
     hideQuote();
-    quoteOn = false; qp = 0; dissolving = false; pa = 1; settled = false; maxDL = BUILD_TIME + 0.45; lastAct = performance.now();
+    quoteOn = false; qp = 0; dissolving = false; pa = 1; settled = false; maxDL = BUILD_TIME + 0.5; lastAct = performance.now();
     for (let i = 0; i < N; i++) {
       const a = Math.random() * Math.PI * 2;
       const dist = 60 + Math.random() * 320;
       X[i] = HX[i] + Math.cos(a) * dist;
       Y[i] = HY[i] + Math.sin(a) * dist;
       VX[i] = 0; VY[i] = 0;
-      DL[i] = ((HY[i] - imgTop) / imgH) * BUILD_TIME + Math.random() * 0.45;
+      DL[i] = ((HY[i] - imgTop) / imgH) * BUILD_TIME + Math.random() * 0.5;
     }
     for (const p of petals) { p.x = Math.random() * W; p.y = -Math.random() * H; }
     t0 = performance.now();
@@ -301,7 +310,7 @@ document.body.appendChild(ov);
     const f = dt * 60;
     const t = (now - t0) / 1000;
     ema += (dt * 1000 - ema) * 0.06;
-    const k = (dissolving ? 0 : 0.08) * f, damp = Math.pow(dissolving ? 0.95 : 0.82, f);
+    const k = (dissolving ? 0 : 0.06) * f, damp = Math.pow(dissolving ? 0.95 : 0.82, f);
     const R2 = REPEL_RADIUS * REPEL_RADIUS;
 
     // timeline: build -> hold -> picture drifts away -> quote scene on its own
