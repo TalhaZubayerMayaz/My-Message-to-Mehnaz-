@@ -17,7 +17,7 @@ document.body.appendChild(ov);
 
   // ---------- settings you can tweak ----------
   const FONT_DESKTOP = 5.5;    // smaller = finer picture (heavier on weak phones)
-  const FONT_MOBILE  = 3.8;    // the whole picture is shown, so on a phone it is smaller: finer letters keep the detail
+  const FONT_MOBILE  = 5.2;
   const MAX_CELLS    = 32000;  // safety cap so big screens stay smooth
   const MAX_CELLS_MOBILE = 15000;
   const REPEL_RADIUS = 85;     // mouse / finger push area (px)
@@ -25,8 +25,8 @@ document.body.appendChild(ov);
   const GAMMA        = 0.75;   // higher = darker mid-tones
   const LOCAL        = 0.35;   // detail boost (0 = off)
   const BUILD_TIME   = 3.4;    // seconds the picture takes to build itself (bigger = slower)
-  const DISSOLVE_AT  = 8;     // when the picture starts to drift away (bigger = stays longer)
-  const QUOTE_AT     = DISSOLVE_AT + 2.0;   // when the quote scene begins (on its own, no picture behind)
+  const DISSOLVE_AT  = 9;     // when the picture starts to drift away (bigger = stays longer)
+  const QUOTE_AT     = DISSOLVE_AT + 2.6;   // when the quote scene begins (on its own, no picture behind)
   const LEVELS       = 10;     // colour steps per channel
   // --------------------------------------------
 
@@ -78,7 +78,7 @@ document.body.appendChild(ov);
   }
 
   // ---------- state ----------
-  let W, H, cw, ch, tw, th, atlas, stat, sctx, settled = false, lastAct = 0, maxDL = 5, QL = 0, ema = 16, imgTop = 0, imgH = 1;
+  let W, H, cw, ch, tw, th, atlas, stat, sctx, settled = false, lastAct = 0, maxDL = 5, QL = 0, ema = 16;
   const QMUL = [1, 0.65, 0.45];
   let N = 0, X, Y, VX, VY, HX, HY, DL, CI, CU, TILE;
   let t0 = performance.now(), last = t0;
@@ -130,25 +130,25 @@ document.body.appendChild(ov);
     stat = document.createElement('canvas'); stat.width = cv.width; stat.height = cv.height;
     sctx = stat.getContext('2d', { alpha: false }); sctx.imageSmoothingEnabled = false; settled = false;
 
-    // the WHOLE picture is shown, fitted to the screen (phone, tablet or laptop)
-    const iw = img.naturalWidth, ih = img.naturalHeight;
-    const scale = Math.min(W / iw, H / ih) * 0.96;
-    const dispW = iw * scale, dispH = ih * scale;
-
     let fs = W < 600 ? FONT_MOBILE : FONT_DESKTOP;
-    fs = Math.max(fs, Math.sqrt((dispW * dispH) / (0.6 * ((W < 600 ? MAX_CELLS_MOBILE : MAX_CELLS) * QMUL[QL]))));
+    fs = Math.max(fs, Math.sqrt((W * H) / (0.6 * ((W < 600 ? MAX_CELLS_MOBILE : MAX_CELLS) * QMUL[QL]))));
     cw = fs * 0.6; ch = fs;
 
-    const cols = Math.floor(dispW / cw), rows = Math.floor(dispH / ch);
+    // the picture fills the whole screen ("cover"): crop what does not fit
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const scale = Math.max(W / iw, H / ih);
+    const sw = W / scale, sh = H / scale;
+    const sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+
+    const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch);
     const ox = (W - cols * cw) / 2, oy = (H - rows * ch) / 2;
-    imgTop = oy; imgH = rows * ch;
 
     const s = document.createElement('canvas');
     s.width = cols; s.height = rows;
     const sc = s.getContext('2d', { willReadFrequently: true });
     sc.imageSmoothingEnabled = true;
     sc.imageSmoothingQuality = 'high';
-    sc.drawImage(img, 0, 0, iw, ih, 0, 0, cols, rows);
+    sc.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
     const d = sc.getImageData(0, 0, cols, rows).data;
 
     // brightness: mix of luma and strongest colour channel (keeps the red scarf bright)
@@ -243,7 +243,7 @@ document.body.appendChild(ov);
       X[i] = HX[i] + Math.cos(a) * dist;
       Y[i] = HY[i] + Math.sin(a) * dist;
       VX[i] = 0; VY[i] = 0;
-      DL[i] = ((HY[i] - imgTop) / imgH) * BUILD_TIME + Math.random() * 1.1;
+      DL[i] = (HY[i] / H) * BUILD_TIME + Math.random() * 1.1;
     }
     for (const p of petals) { p.x = Math.random() * W; p.y = -Math.random() * H; }
     t0 = performance.now();
