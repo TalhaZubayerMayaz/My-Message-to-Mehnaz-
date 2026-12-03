@@ -24,10 +24,10 @@ document.body.appendChild(ov);
   const REPEL_POWER  = 3.2;
   const GAMMA        = 0.75;   // higher = darker mid-tones
   const LOCAL        = 0.35;   // detail boost (0 = off)
-  const BUILD_TIME   = 4.4;    // seconds the picture takes to build itself (bigger = slower)
-  const DISSOLVE_AT  = 18;     // when the picture starts to drift away (bigger = stays longer)
-  const DISSOLVE_TIME = 2.4;   // seconds the picture takes to dissolve completely
-  const QUOTE_AT     = DISSOLVE_AT + 1.5;   // when the quote scene begins (the picture is almost gone by then)
+  const BUILD_TIME   = 0.9;    // the picture is fully built about 2 seconds after the start (bigger = slower)
+  const DISSOLVE_AT  = 4.2;    // seconds after the start when the picture starts to drift away (build ~2s + hold ~2s)
+  const DISSOLVE_TIME = 2.0;   // seconds the picture takes to dissolve completely
+  const QUOTE_AT     = DISSOLVE_AT + 1.3;   // when the quote scene begins (the picture is almost gone by then)
   const LEVELS       = 10;     // colour steps per channel
   // --------------------------------------------
 
@@ -79,7 +79,7 @@ document.body.appendChild(ov);
   }
 
   // ---------- state ----------
-  let W, H, cw, ch, tw, th, atlas, stat, sctx, settled = false, lastAct = 0, maxDL = 5, QL = 0, ema = 16, imgTop = 0, imgH = 1;
+  let W, H, cw, ch, tw, th, atlas, stat, sctx, settled = false, lastAct = 0, maxDL = 5, QL = ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3) ? 1 : 0, ema = 16, imgTop = 0, imgH = 1;
   const QMUL = [1, 0.65, 0.45];
   let N = 0, X, Y, VX, VY, HX, HY, DL, CI, CU, TILE;
   let t0 = performance.now(), last = t0;
@@ -137,7 +137,7 @@ document.body.appendChild(ov);
     const dispW = iw * scale, dispH = ih * scale;
 
     let fs = W < 600 ? FONT_MOBILE : FONT_DESKTOP;
-    fs = Math.max(fs, Math.sqrt((dispW * dispH) / (0.6 * ((W < 600 ? MAX_CELLS_MOBILE : MAX_CELLS) * QMUL[QL]))));
+    fs = Math.max(fs / Math.sqrt(QMUL[QL]), Math.sqrt((dispW * dispH) / (0.6 * ((W < 600 ? MAX_CELLS_MOBILE : MAX_CELLS) * QMUL[QL]))));
     cw = fs * 0.6; ch = fs;
 
     const cols = Math.floor(dispW / cw), rows = Math.floor(dispH / ch);
@@ -237,14 +237,14 @@ document.body.appendChild(ov);
   function replay() {
     if (!N) return;
     hideQuote();
-    quoteOn = false; qp = 0; dissolving = false; pa = 1; settled = false; maxDL = BUILD_TIME + 1.1; lastAct = performance.now();
+    quoteOn = false; qp = 0; dissolving = false; pa = 1; settled = false; maxDL = BUILD_TIME + 0.45; lastAct = performance.now();
     for (let i = 0; i < N; i++) {
       const a = Math.random() * Math.PI * 2;
       const dist = 60 + Math.random() * 320;
       X[i] = HX[i] + Math.cos(a) * dist;
       Y[i] = HY[i] + Math.sin(a) * dist;
       VX[i] = 0; VY[i] = 0;
-      DL[i] = ((HY[i] - imgTop) / imgH) * BUILD_TIME + Math.random() * 1.1;
+      DL[i] = ((HY[i] - imgTop) / imgH) * BUILD_TIME + Math.random() * 0.45;
     }
     for (const p of petals) { p.x = Math.random() * W; p.y = -Math.random() * H; }
     t0 = performance.now();
@@ -301,8 +301,7 @@ document.body.appendChild(ov);
     const f = dt * 60;
     const t = (now - t0) / 1000;
     ema += (dt * 1000 - ema) * 0.06;
-    if (t > 1 && t < 7 && ema > 30 && QL < 2 && !dissolving) { QL++; ema = 16; build(); return; }   // phone too slow: fewer characters
-    const k = (dissolving ? 0 : 0.035) * f, damp = Math.pow(dissolving ? 0.95 : 0.84, f);
+    const k = (dissolving ? 0 : 0.08) * f, damp = Math.pow(dissolving ? 0.95 : 0.82, f);
     const R2 = REPEL_RADIUS * REPEL_RADIUS;
 
     // timeline: build -> hold -> picture drifts away -> quote scene on its own
@@ -316,7 +315,7 @@ document.body.appendChild(ov);
         VY[i] += (dy / dd) * p - Math.random() * 1.5;
       }
     }
-    if (!settled && !dissolving && !quoteOn && t > maxDL + 2 && now - lastAct > 1500) enterSettled();
+    if (!settled && !dissolving && !quoteOn && t > maxDL + 1.4 && now - lastAct > 1500) enterSettled();
     pa = dissolving ? 1 - smooth(Math.min(1, (now - dsT) / (DISSOLVE_TIME * 1000))) : 1;
     if (!quoteOn && t > QUOTE_AT) { quoteOn = true; quoteT = now; q.classList.add('show'); }
     if (quoteOn && now - quoteT > (SD + 1.6) * 1000) bar.classList.add('on');   // the buttons, once the quote is done
