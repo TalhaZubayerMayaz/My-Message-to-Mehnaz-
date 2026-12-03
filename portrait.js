@@ -1,155 +1,406 @@
-/* portrait.js: the living ASCII portrait, played after "Our Date" ticket, before the bloom finale.
-   Loaded after extras.js. The 3 images live in portrait-data.js (loaded only when needed). */
+/* portrait.js: the living ASCII portrait (red scarf), played after the "Our Date" ticket, before the bloom finale.
+   Loaded after extras.js. The photo lives in portrait-photo.js (loaded only when needed). */
 (function(){
-'use strict';
 if(typeof FLOW === 'undefined' || typeof nextStep === 'undefined'){ console.error('portrait.js: main page not found'); return; }
 
-const st = document.createElement('style'); st.textContent = "\n#xpo{position:fixed;inset:0;z-index:90;display:none;touch-action:none;overflow:hidden;background:#0e0e0e}\n#xpo.on{display:block}\n#xq,#xfinal{box-sizing:border-box}\nhtml.xpo-on .stage,html.xpo-on .heart-particle,html.xpo-on .burst-heart{visibility:hidden}\nhtml.xpo-on #bg{display:none}\n#xpo canvas{position:relative;display:block;width:100%;height:100%}\n#xq{position:absolute;opacity:0;transform:translateY(14px);border:2px dashed rgba(255,157,177,.55);border-radius:12px;padding:20px 22px;color:#ffe3e8;background:rgba(28,0,10,.72);\n font-family:'Great Vibes',cursive;font-size:clamp(26px,2.7vw,40px);line-height:1.3;text-align:center;text-shadow:0 0 14px rgba(255,12,70,.7);\n right:5%;top:50%;width:min(360px,30vw);margin-top:-110px;transition:opacity 1.2s ease,transform 1.2s ease,border-color 2s ease}\n#xq.on{opacity:1;transform:none;border-color:rgba(255,157,177,.9);animation:xglow 4s ease-in-out 3.5s infinite}\n#xq .w{display:inline-block;opacity:0;filter:blur(9px);transform:translateY(14px) scale(1.08);transition:opacity .9s ease,filter .9s ease,transform .9s ease;transition-delay:calc(.5s + var(--i)*.24s)}\n#xq.ww .w{opacity:1;filter:none;transform:none}\n@keyframes xglow{0%,100%{box-shadow:0 0 0 rgba(255,12,70,0)}50%{box-shadow:0 0 30px rgba(255,12,70,.3)}}\n#xfinal{display:block;margin:14px auto 0;padding:11px 20px;font:800 13px 'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;text-shadow:none;\n color:var(--red,#e23b4e);background:#fff8f4;border:3px dashed var(--coral,#d97b73);border-radius:8px;box-shadow:0 4px 0 rgba(217,123,115,.4);cursor:pointer;\n opacity:0;pointer-events:none;transition:opacity 1.4s ease,transform .12s ease;touch-action:manipulation}\n#xfinal:active{transform:translateY(2px)}\n#xfinal.on{opacity:1;pointer-events:auto}\n.xh{margin-top:10px;font:11px 'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:1.5px;color:#ff9db1;text-shadow:none;opacity:.85}\n@media (max-aspect-ratio:1/1){#xq{right:auto;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:88%;margin:0 0 0 -44%;padding:12px 14px;font-size:clamp(24px,6.6vw,32px)}}\n@media (max-height:480px) and (min-aspect-ratio:1/1){#xq{padding:10px 12px;font-size:22px;margin-top:-70px;width:min(300px,34vw)}#xfinal{padding:8px 14px;font-size:12px}}\n"; document.head.appendChild(st);
+const fl = document.createElement('link'); fl.rel = 'stylesheet';
+fl.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Dancing+Script:wght@600&display=swap';
+document.head.appendChild(fl);
+const st = document.createElement('style'); st.textContent = "\n#xpo{position:fixed;inset:0;z-index:90;display:none;background:#0b0b0c;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n#xpo.on{display:block}\nhtml.xpo-on .stage,html.xpo-on .heart-particle,html.xpo-on .burst-heart{visibility:hidden}\nhtml.xpo-on #bg{display:none}\n#xpo canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}\n#xpo #xhint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;font:11px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#8a8a90;letter-spacing:.14em;padding:0 12px;text-transform:uppercase;transition:opacity 1.4s;pointer-events:none;z-index:3}\n@media (max-width:600px){#xpo #xhint{font-size:9.5px;letter-spacing:.06em}}\n#xpo #xq{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 7vw calc(70px + env(safe-area-inset-bottom,0px));box-sizing:border-box;text-align:center}\n#xpo #xq.instant,#xpo #xq.instant *{transition:none !important;animation:none !important}\n#xpo .moon{width:clamp(64px,13vmin,120px);aspect-ratio:1;border-radius:50%;margin-bottom:clamp(14px,4vh,40px);background:radial-gradient(circle at 36% 34%,#fffdf0 0%,#ffeeb8 48%,#e9c873 100%);box-shadow:0 0 36px 8px rgba(255,236,170,.38),0 0 120px 40px rgba(255,170,200,.16);opacity:0;transform:translateY(44px) scale(.7);transition:opacity 2.2s ease,transform 2.8s cubic-bezier(.2,.7,.2,1)}\n#xpo #xq.show .moon{opacity:1;transform:none;animation:xpulse 4.5s ease-in-out 2.8s infinite}\n@keyframes xpulse{0%,100%{box-shadow:0 0 36px 8px rgba(255,236,170,.38),0 0 120px 40px rgba(255,170,200,.16)}50%{box-shadow:0 0 52px 14px rgba(255,236,170,.55),0 0 150px 56px rgba(255,170,200,.24)}}\n#xpo .ln{margin:.12em 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-style:italic;font-weight:600;font-size:clamp(26px,min(6.4vw,7vh),62px);line-height:1.2;color:#fdf1f4;text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6);text-wrap:balance}\n#xpo .w{display:inline-block;opacity:0;transform:translateY(18px) scale(.96);filter:blur(9px);transition:opacity 1.2s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1.2s ease;transition-delay:calc(var(--i) * 1s + 1.3s)}\n#xpo #xq.show .w{opacity:1;transform:none;filter:blur(0)}\n#xpo .gold{color:#ffe7a1}\n#xpo .pink{color:#ffb3c6}\n#xpo #xq.show .gold{animation:xgold 3.4s ease-in-out 4.5s infinite}\n#xpo #xq.show .pink{animation:xpink 3.4s ease-in-out 6s infinite}\n@keyframes xgold{0%,100%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 10px rgba(255,226,140,.15)}50%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 24px rgba(255,226,140,.85)}}\n@keyframes xpink{0%,100%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 10px rgba(255,150,185,.15)}50%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 24px rgba(255,150,185,.85)}}\n#xpo .sig{margin-top:clamp(16px,4.5vh,44px);font-family:'Dancing Script','Segoe Script',cursive;font-weight:600;font-size:clamp(17px,3vmin,26px);color:#ffc9d6;letter-spacing:.03em;text-shadow:0 2px 14px rgba(0,0,0,.85);opacity:0;transform:translateY(10px);transition:opacity 1.8s ease,transform 1.8s ease}\n#xpo #xq.show .sig{opacity:.95;transform:none;transition-delay:var(--sd)}\n#xpo #xfinal{position:absolute;z-index:4;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;padding:11px 20px;font:800 13px 'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--red,#e23b4e);background:#fff8f4;border:3px dashed var(--coral,#d97b73);border-radius:8px;box-shadow:0 4px 0 rgba(217,123,115,.4);cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1.4s ease;touch-action:manipulation;white-space:nowrap}\n#xpo #xfinal.on{opacity:1;pointer-events:auto}\n#xpo #xfinal:active{transform:translateX(-50%) translateY(2px)}\n@media (max-height:480px){#xpo #xfinal{left:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:none;padding:8px 14px;font-size:12px}#xpo #xfinal:active{transform:translateY(2px)}#xpo #xq{padding-bottom:24px}}\n"; document.head.appendChild(st);
 const ov = document.createElement('div'); ov.id = 'xpo';
-ov.innerHTML = '<canvas></canvas><div id="xq">' + ["\u201cEven", "the", "Butterfly", "knows", ",", "Who", "is", "the", "Moon\u201d"].map((w,i)=>'<span class="w" style="--i:'+i+'">'+w+'</span>').join(' ') +
-  '<button id="xfinal" type="button">my final message to you \u2665</button><div class="xh">tap the picture to watch it form again</div></div>';
+ov.innerHTML = '<canvas></canvas><div id="xq"><div class="moon"></div><div id="xqtext"></div><div class="sig" id="xsig">&mdash; from 1625 meters away</div></div>' +
+  '<div id="xhint">move to touch &middot; tap to scatter &middot; double-tap to replay</div>' +
+  '<button id="xfinal" type="button">my final message to you \u2665</button>';
 document.body.appendChild(ov);
 
-/* ---------- the original engine (scoped) ---------- */
-const TR = 1, TG = 0.92, TB = 0.95;   /* soft rose tint of the characters (1,1,1 = original photo colours) */
-const GAIN = 1;   /* brightness of the characters: 1 = original, try 1.15 or 1.3 for brighter */
-let maskF=null,MW=0,MH=0;
-const cv=ov.querySelector('canvas'),ctx=cv.getContext('2d'),q=ov.querySelector('#xq'),fb=ov.querySelector('#xfinal');let ON=false;
-const RAMP=" .'`,:;-~+=*?%#@";
-let BX=0,BY=0,BS=1,lastT=0,phase=0,parx=0,pary=0;const mouse={x:-999,y:-999,vx:0,vy:0},cl2=v=>Math.min(1,Math.max(0,v));let W,H,dpr,cols,rows,cw,ch,ox,oy,cells=[],t0=performance.now(),img=new Image();
-const rc=()=>RAMP[1+Math.floor(Math.random()*(RAMP.length-1))];
-function build(){
-  dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
-  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  const wide=W>H*1.0,aw=wide?W*0.64:W,ah=wide?H:H*0.66,ar=img.width/img.height;
-  ch=Math.max(8,Math.round(Math.min(aw,ah)/70));cw=ch*0.62;
-  rows=Math.floor(ah*0.96/ch);cols=Math.floor(rows*ch*ar/cw);
-  if(cols*cw>aw*0.96){cols=Math.floor(aw*0.96/cw);rows=Math.floor(cols*cw/ar/ch);}
-  ox=(aw-cols*cw)/2;oy=(ah-rows*ch)/2;BX=ox+cols*cw*0.40;BS=cols*cw*0.36;BY=oy+rows*ch*0.36;
-  const o=document.createElement('canvas');o.width=cols;o.height=rows;
-  const x=o.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,cols,rows);
-  x.drawImage(img,0,0,cols,rows);
-  const d=x.getImageData(0,0,cols,rows).data;cells=[];
-  const cx=aw/2,cy=ah/2,far=Math.max(W,H);
-  const cl=v=>Math.min(1,Math.max(0,v));
-  const o2=document.createElement('canvas');o2.width=cols*2;o2.height=rows*2;
-  const x2=o2.getContext('2d');x2.fillStyle='#000';x2.fillRect(0,0,o2.width,o2.height);x2.imageSmoothingQuality='high';x2.drawImage(img,0,0,o2.width,o2.height);
-  const D2=x2.getImageData(0,0,o2.width,o2.height).data,W2=o2.width,H2=o2.height,L2=new Float32Array(W2*H2);
-  for(let j=0;j<L2.length;j++)L2[j]=(0.299*D2[j*4]+0.587*D2[j*4+1]+0.114*D2[j*4+2])/255;
-  MW=W2;MH=H2;{const om=document.createElement('canvas');om.width=W2;om.height=H2;const xm=om.getContext('2d');xm.imageSmoothingQuality='high';xm.drawImage(mimg,0,0,W2,H2);
-  const MD=xm.getImageData(0,0,W2,H2).data;maskF=new Uint8Array(W2*H2);for(let j=0;j<maskF.length;j++)maskF[j]=MD[j*4]>110?1:0;}
-  const op=document.createElement('canvas');op.width=W2;op.height=H2;const xp=op.getContext('2d');xp.fillStyle='#000';xp.fillRect(0,0,W2,H2);xp.imageSmoothingQuality='high';xp.drawImage(pimg,0,0,W2,H2);
-  const DP=xp.getImageData(0,0,W2,H2).data,LP=new Float32Array(W2*H2);
-  for(let j=0;j<LP.length;j++)LP[j]=(0.299*DP[j*4]+0.587*DP[j*4+1]+0.114*DP[j*4+2])/255;
-  const fineAt=(D,Lq,fy,fx)=>{const j=fy*W2+fx;let m=0,n=0;
-    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const yy=fy+dy,xx=fx+dx;if(yy>=0&&yy<H2&&xx>=0&&xx<W2){m+=Lq[yy*W2+xx];n++}}
-    m/=n;const l=Lq[j],b=cl(0.42+0.5*cl((l-0.08)*1.5)+1.6*(l-m));if(b<0.12)return null;
-    const R=D[j*4],G=D[j*4+1],B=D[j*4+2],mx=Math.max(R,G,B,1),f=Math.min(2.6,Math.max(1,235/mx));
-    return{b,col:[Math.min(255,R*f)|0,Math.min(255,G*f)|0,Math.min(255,B*f)|0],ch:RAMP[Math.floor(b*(RAMP.length-1))]||'.'};};
-  const addFine=(r,c)=>{for(let sr=0;sr<2;sr++)for(let sc=0;sc<2;sc++){
-    const fy=r*2+sr,fx=c*2+sc,inM=maskF[fy*W2+fx];
-    const mk=(o,ul)=>{if(!o)return;const a=Math.random()*6.283,rad=far*(0.4+Math.random()*0.9);
-      cells.push({fs:0.5,isB:!!inM&&!ul,ul,col:o.col,b:o.b,ch:o.ch,fx:ox+c*cw+sc*cw/2,fy:oy+r*ch+sr*ch/2,sx:cx+Math.cos(a)*rad,sy:cy+Math.sin(a)*rad,cur:rc(),del:Math.random()*2.6,dur:1.6+Math.random()*1.6,cv:(Math.random()-.5)*260,ph:Math.random()*6.283});};
-    mk(fineAt(D2,L2,fy,fx),false);if(inM)mk(fineAt(DP,LP,fy,fx),true);}};
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-    const i=(r*cols+c)*4;
-    let b=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/255;
-    b=Math.min(1,Math.max(0,(b-0.08)*1.35));
-    {const j0=(r*2)*W2+c*2;if(maskF[j0]+maskF[j0+1]+maskF[j0+W2]+maskF[j0+W2+1]>0){addFine(r,c);continue;}}
-    if(b<0.04)continue;
-    const mx=Math.max(d[i],d[i+1],d[i+2],1),f=Math.min(2.2,Math.max(1,205/mx)),col=[Math.min(255,d[i]*f)|0,Math.min(255,d[i+1]*f)|0,Math.min(255,d[i+2]*f)|0];
-    const a=Math.random()*6.283,rad=far*(0.4+Math.random()*0.9);
-    cells.push({col,fx:ox+c*cw,fy:oy+r*ch,sx:cx+Math.cos(a)*rad,sy:cy+Math.sin(a)*rad,b,
-      ch:RAMP[Math.floor(b*(RAMP.length-1))]||'.',cur:rc(),del:Math.random()*2.6,dur:1.6+Math.random()*1.6,
-      cv:(Math.random()-.5)*260,ph:Math.random()*6.283});
+/* ---------- the portrait engine (scoped) ---------- */
+
+  // ---------- settings you can tweak ----------
+  const FONT_DESKTOP = 5.5;    // smaller = finer picture (heavier on weak phones)
+  const FONT_MOBILE  = 4.8;
+  const MAX_CELLS    = 60000;  // safety cap so big screens stay smooth
+  const MAX_CELLS_MOBILE = 38000;
+  const REPEL_RADIUS = 85;     // mouse / finger push area (px)
+  const REPEL_POWER  = 3.2;
+  const GAMMA        = 0.75;   // higher = darker mid-tones
+  const LOCAL        = 0.35;   // detail boost (0 = off)
+  const BUILD_TIME   = 4.4;    // seconds the picture takes to build itself (bigger = slower)
+  const DISSOLVE_AT  = 18;     // when the picture starts to drift away (bigger = stays longer)
+  const QUOTE_AT     = DISSOLVE_AT + 2.6;   // when the quote scene begins (on its own, no picture behind)
+  const LEVELS       = 10;     // colour steps per channel
+  // --------------------------------------------
+
+  const QUOTE = [
+    [['Your'], ['Mother'], ['was'], ['right.']],
+    [['You'], ['are'], ['precious'], ['like'], ['Moon.', 'gold']],
+    [['Only one', 'pink'], ['in the'], ['entire'], ['universe.']]
+  ];
+
+  let ON = false, SD = 9;
+  const cv = ov.querySelector('canvas');
+  const ctx = cv.getContext('2d');
+  const hint = ov.querySelector('#xhint'), fb = ov.querySelector('#xfinal');
+  const q = ov.querySelector('#xq');
+  const sig = ov.querySelector('#xsig');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const RAMP = ['.', ',', ':', ';', '-', '=', '+', '*', 'x', '#', '%', '@'];
+  const NR = RAMP.length;
+  const ACOLS = 120;
+
+  // ---------- build the quote text ----------
+  (function () {
+    const box = ov.querySelector('#xqtext');
+    let n = 0;
+    QUOTE.forEach((line, li) => {
+      const p = document.createElement('p');
+      p.className = 'ln';
+      line.forEach(([txt, cls]) => {
+        const s = document.createElement('span');
+        s.className = 'w' + (cls ? ' ' + cls : '');
+        s.textContent = txt;
+        s.style.setProperty('--i', (n * 0.23 + li * 0.5).toFixed(2));
+        p.appendChild(s);
+        p.appendChild(document.createTextNode(' '));
+        n++;
+      });
+      box.appendChild(p);
+    });
+    SD = 1.3 + n * 0.23 + QUOTE.length * 0.5 + 0.8; sig.style.setProperty('--sd', SD.toFixed(2) + 's');
+  })();
+
+  let quoteOn = false, quoteT = 0, qp = 0;
+  let dissolving = false, dsT = 0, pa = 1, bgGrad = null;
+  function hideQuote() {
+    q.classList.add('instant');
+    q.classList.remove('show');
+    void q.offsetWidth;
+    q.classList.remove('instant');
   }
-  cells.sort((a,b)=>(a.fs||1)-(b.fs||1)||(a.ul?0:1)-(b.ul?0:1));
-}
-function frame(now){if(!ON)return;
-  const e=(now-t0)/1000,dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
-  const pdx=mouse.x-BX,pdy=mouse.y-BY,prox=mouse.x<-900?0:cl2(1-Math.hypot(pdx,pdy)/(Math.min(W,H)*0.7));
-  phase+=dt*(6+4*prox);
-  const wv=0.5+0.5*Math.sin(phase),on=cl2(e-4.5),F=cl2(on*Math.pow(wv,0.85)*(0.6+0.4*prox)*(0.8+0.2*Math.sin(e*0.7))),
-    lean=Math.max(-8,Math.min(8,pdx*0.02))*prox,MR=Math.max(70,ch*8),
-    sW=1-0.45*F,ys=1-0.08*F,LF=0.38,bob=-ch*2.2*F,hx=on*Math.sin(e*1.1)*ch*0.9,hy=on*Math.cos(e*1.7)*ch*0.7;
-  mouse.vx*=0.88;mouse.vy*=0.88;
-  parx+=((mouse.x<-900?0:((mouse.x-W/2)/W)*14)-parx)*0.08;pary+=((mouse.y<-900?0:((mouse.y-H/2)/H)*10)-pary)*0.08;
-  ctx.clearRect(0,0,W,H);
-  ctx.font=ch+"px 'Courier New',monospace";ctx.textBaseline='top';let lf=1;
-  for(const k of cells){
-    let p=(e-k.del)/k.dur;if(p<=0)continue;
-    if(k.ul&&p<1)continue;
-    const fs=k.fs||1;if(fs!==lf){ctx.font=(ch*fs)+"px 'Courier New',monospace";lf=fs}
-    let x,y,al;
-    if(p>=1){
-      if(k.ul){const dxs=(k.fx-hx-lean*F-BX)/sW,six=BX+dxs+cw/4,siy=BY+(k.fy-bob-hy+Math.abs(dxs)*LF*F-BY)/ys+ch/4,fi=Math.floor((six-ox)/(cw/2)),fj=Math.floor((siy-oy)/(ch/2));
-        if(fi>=0&&fi<MW&&fj>=0&&fj<MH&&maskF[fj*MW+fi])continue;}
-      if(k.ox===undefined){k.ox=k.oy=k.vx=k.vy=0;k.sc=0}
-      let px=k.fx,py=k.fy;
-      if(k.isB){px=BX+(k.fx-BX)*sW+lean*F+hx;py=BY+(k.fy-BY)*ys-Math.abs(k.fx-BX)*LF*F+bob+hy;}
-      const dx=mouse.x-px,dy=mouse.y-py,dist=Math.hypot(dx,dy);
-      if(dist<MR*1.8){const g=Math.exp(-(dist*dist)/(MR*MR)*1.6),rf=0.4+Math.sin(k.fy*0.9)*0.5+0.5;
-        k.vx+=g*(mouse.vx*0.2*rf+dx*0.004);k.vy+=g*(mouse.vy*0.1+dy*0.004);}
-      k.vx-=k.ox*0.08;k.vy-=k.oy*0.08;k.vx*=0.86;k.vy*=0.86;k.ox+=k.vx;k.oy+=k.vy;
-      if(k.sc>0){k.sc--;if(Math.random()<0.3)k.cur=rc();}else k.cur=k.ch;
-      x=px+k.ox+parx*(k.b-0.4);y=py+k.oy+pary*(k.b-0.4);
-      al=Math.min(1,(0.35+0.65*k.b+0.12*Math.sin(k.fy*0.05-e*2.4))*GAIN);}
-    else{
-      const t=1-Math.pow(1-p,3),dx=k.fx-k.sx,dy=k.fy-k.sy,m=Math.hypot(dx,dy)||1,w=Math.sin(p*Math.PI)*k.cv;
-      x=k.sx+dx*t+(-dy/m)*w;y=k.sy+dy*t+(dx/m)*w;
-      if(Math.random()<0.35)k.cur=rc();al=Math.min(1,p*3)*(0.35+0.65*p);
+
+  // ---------- state ----------
+  let W, H, cw, ch, tw, th, atlas;
+  let N = 0, X, Y, VX, VY, HX, HY, DL, CI, CU, TILE;
+  let t0 = performance.now(), last = t0;
+  let mx = -9999, my = -9999;
+  let stars = [], petals = [];
+
+  const img = new Image();
+
+  function boxBlur(src, w, h, r) {
+    const tmp = new Float32Array(src.length), out = new Float32Array(src.length);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let s = 0, n = 0;
+      for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < w) { s += src[y * w + xx]; n++; } }
+      tmp[y * w + x] = s / n;
     }
-    ctx.fillStyle=`rgba(${k.col[0]*TR|0},${k.col[1]*TG|0},${k.col[2]*TB|0},${al})`;ctx.fillText(k.cur,x,y);
+    for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) {
+      let s = 0, n = 0;
+      for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < h) { s += tmp[yy * w + x]; n++; } }
+      out[y * w + x] = s / n;
+    }
+    return out;
   }
-  if(e>4.2)q.classList.add('on','ww');if(e>8.5)fb.classList.add('on');
-  requestAnimationFrame(frame);
-}
-const mvv=(X,Y)=>{if(mouse.x>-900){mouse.vx=Math.max(-40,Math.min(40,X-mouse.x));mouse.vy=Math.max(-40,Math.min(40,Y-mouse.y))}mouse.x=X;mouse.y=Y};
-ov.addEventListener('mousemove',e=>mvv(e.clientX,e.clientY));
-ov.addEventListener('touchmove',e=>mvv(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
-ov.addEventListener('touchstart',e=>{mouse.x=e.touches[0].clientX;mouse.y=e.touches[0].clientY},{passive:true});
-ov.addEventListener('touchend',()=>{mouse.x=-999;mouse.y=-999;mouse.vx=mouse.vy=0});
-addEventListener('resize',()=>{if(ON&&img.width){build();t0=performance.now()-6000}});
 
-const mimg = new Image(), pimg = new Image();
+  function makeAtlas(fs, colors) {
+    tw = Math.ceil(fs * 0.6 * dpr);
+    th = Math.ceil(fs * dpr);
+    const tiles = colors.length * NR;
+    atlas = document.createElement('canvas');
+    atlas.width = ACOLS * tw;
+    atlas.height = Math.ceil(tiles / ACOLS) * th;
+    const a = atlas.getContext('2d');
+    a.font = 'bold ' + Math.round(fs * dpr) + 'px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+    a.textAlign = 'center';
+    a.textBaseline = 'middle';
+    for (let u = 0; u < colors.length; u++) {
+      a.fillStyle = colors[u];
+      for (let c = 0; c < NR; c++) {
+        const tile = u * NR + c;
+        a.fillText(RAMP[c], (tile % ACOLS) * tw + tw / 2, Math.floor(tile / ACOLS) * th + th / 2 + th * 0.05);
+      }
+    }
+  }
 
-/* ---------- loading (images come from portrait-data.js) ---------- */
+  function build() {
+    W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+
+    let fs = W < 600 ? FONT_MOBILE : FONT_DESKTOP;
+    fs = Math.max(fs, Math.sqrt((W * H) / (0.6 * (W < 600 ? MAX_CELLS_MOBILE : MAX_CELLS))));
+    cw = fs * 0.6; ch = fs;
+
+    // the picture fills the whole screen ("cover"): crop what does not fit
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const scale = Math.max(W / iw, H / ih);
+    const sw = W / scale, sh = H / scale;
+    const sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+
+    const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch);
+    const ox = (W - cols * cw) / 2, oy = (H - rows * ch) / 2;
+
+    const s = document.createElement('canvas');
+    s.width = cols; s.height = rows;
+    const sc = s.getContext('2d', { willReadFrequently: true });
+    sc.imageSmoothingEnabled = true;
+    sc.imageSmoothingQuality = 'high';
+    sc.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
+    const d = sc.getImageData(0, 0, cols, rows).data;
+
+    // brightness: mix of luma and strongest colour channel (keeps the red scarf bright)
+    const raw = new Float32Array(cols * rows);
+    for (let i = 0; i < raw.length; i++) {
+      const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+      raw[i] = (0.45 * (0.2126 * r + 0.7152 * g + 0.0722 * b) + 0.55 * Math.max(r, g, b)) / 255;
+    }
+    // light denoise, so dark areas (hair) do not turn into random sparkles
+    const base = boxBlur(raw, cols, rows, 1);
+    // local contrast: shows ribs, hair strands, folds (weaker in the dark, where it would only boost noise)
+    const blur = boxBlur(base, cols, rows, Math.max(2, Math.round(cols / 30)));
+    const lum = new Float32Array(cols * rows);
+    for (let i = 0; i < lum.length; i++) {
+      const lift = Math.pow(base[i], 0.7);                 // brighten the shadows
+      const detail = 0.5 + (base[i] - blur[i]) * 2.0 * Math.min(1, base[i] / 0.3);
+      lum[i] = (1 - LOCAL) * lift + LOCAL * detail;
+    }
+    const sorted = Float32Array.from(lum).sort();
+    const lo = sorted[Math.floor(sorted.length * 0.02)];
+    const hi = sorted[Math.floor(sorted.length * 0.98)];
+    const span = Math.max(0.05, hi - lo);
+
+    const hx = [], hy = [], ci = [], cu = [];
+    const colorMap = new Map(), colors = [];
+    const lv = LEVELS - 1;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        let l = (lum[idx] - lo) / span;
+        l = Math.pow(Math.min(1, Math.max(0, l)), GAMMA);
+        // truly dark areas (black background / hair) stay empty
+        l *= Math.min(1, Math.max(0, (base[idx] - 0.03) / 0.1));
+        if (l < 0.07) continue;
+
+        // colour of this cell: the photo's own colour, brightened by how bright the cell is
+        const R = d[idx * 4] / 255, G = d[idx * 4 + 1] / 255, B = d[idx * 4 + 2] / 255;
+        const v = Math.max(R, G, B);
+        const k = Math.min(3.6, (0.72 + 0.45 * l) / Math.max(v, 0.3));
+        let qr = Math.round(Math.min(1, R * k) * lv);
+        let qg = Math.round(Math.min(1, G * k) * lv);
+        let qb = Math.round(Math.min(1, B * k) * lv);
+        if (qr + qg + qb === 0) { qr = qg = qb = 1; }
+        const key = (qr * LEVELS + qg) * LEVELS + qb;
+        let u = colorMap.get(key);
+        if (u === undefined) {
+          u = colors.length;
+          colorMap.set(key, u);
+          colors.push('rgb(' + Math.round(qr * 255 / lv) + ',' + Math.round(qg * 255 / lv) + ',' + Math.round(qb * 255 / lv) + ')');
+        }
+        hx.push(ox + c * cw);
+        hy.push(oy + r * ch);
+        ci.push(Math.min(NR - 1, Math.floor(l * NR)));
+        cu.push(u);
+      }
+    }
+    makeAtlas(fs, colors);
+
+    N = hx.length;
+    HX = Float32Array.from(hx); HY = Float32Array.from(hy);
+    CI = Uint8Array.from(ci);   CU = Uint16Array.from(cu);
+    X = new Float32Array(N); Y = new Float32Array(N);
+    VX = new Float32Array(N); VY = new Float32Array(N);
+    DL = new Float32Array(N);
+    TILE = new Uint32Array(N);
+    for (let i = 0; i < N; i++) TILE[i] = CU[i] * NR + CI[i];
+
+    // twinkling stars + falling petals for the quote scene
+    stars = [];
+    const ns = Math.min(150, Math.round(W * H / 9000));
+    for (let i = 0; i < ns; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: 0.5 + Math.random() * 1.2, ph: Math.random() * 6.28, sp: 0.8 + Math.random() * 1.8 });
+    petals = [];
+    for (let i = 0; i < 28; i++) petals.push({ x: 0, y: 0, s: 0.7 + Math.random() * 0.9, vy: 22 + Math.random() * 34, ph: Math.random() * 6.28, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 1.6, hue: Math.random() });
+
+    const gx = cv.width / 2, gy = cv.height * 0.42;
+    bgGrad = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(cv.width, cv.height) * 0.75);
+    bgGrad.addColorStop(0, 'rgba(78,32,64,.6)');
+    bgGrad.addColorStop(0.5, 'rgba(32,14,40,.38)');
+    bgGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+    replay();
+  }
+
+  // everything flies in from random places, revealing top to bottom; the quote starts over
+  function replay() {
+    if (!N) return;
+    hideQuote();
+    quoteOn = false; qp = 0; dissolving = false; pa = 1;
+    for (let i = 0; i < N; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 320;
+      X[i] = HX[i] + Math.cos(a) * dist;
+      Y[i] = HY[i] + Math.sin(a) * dist;
+      VX[i] = 0; VY[i] = 0;
+      DL[i] = (HY[i] / H) * BUILD_TIME + Math.random() * 1.1;
+    }
+    for (const p of petals) { p.x = Math.random() * W; p.y = -Math.random() * H; }
+    t0 = performance.now();
+    hint.style.opacity = 1;
+    clearTimeout(replay.timer);
+    replay.timer = setTimeout(() => { hint.style.opacity = 0; }, 6000);
+  }
+
+  function burst(px, py) {
+    const now = (performance.now() - t0) / 1000;
+    for (let i = 0; i < N; i++) {
+      if (now < DL[i]) continue;
+      const dx = X[i] - px, dy = Y[i] - py;
+      const dist = Math.sqrt(dx * dx + dy * dy) + 1;
+      const p = (26 * Math.exp(-dist / 260) + 4) * (0.6 + Math.random() * 0.8);
+      VX[i] += (dx / dist) * p + (Math.random() - 0.5) * 6;
+      VY[i] += (dy / dist) * p + (Math.random() - 0.5) * 6;
+    }
+  }
+
+  const smooth = x => x * x * (3 - 2 * x);
+
+  function frame(now) {
+    if (!ON) return;
+    requestAnimationFrame(frame);
+    if (!N) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const f = dt * 60;
+    const t = (now - t0) / 1000;
+    const k = (dissolving ? 0 : 0.035) * f, damp = Math.pow(dissolving ? 0.965 : 0.84, f);
+    const R2 = REPEL_RADIUS * REPEL_RADIUS;
+
+    // timeline: build -> hold -> picture drifts away -> quote scene on its own
+    if (!dissolving && t > DISSOLVE_AT) {
+      dissolving = true; dsT = now;
+      const cx = W / 2, cy = H / 2;
+      for (let i = 0; i < N; i++) {
+        const dx = X[i] - cx, dy = Y[i] - cy, dd = Math.hypot(dx, dy) + 1;
+        const p = 1 + Math.random() * 4;
+        VX[i] += (dx / dd) * p + (Math.random() - 0.5) * 2;
+        VY[i] += (dy / dd) * p - Math.random() * 1.5;
+      }
+    }
+    pa = dissolving ? 1 - smooth(Math.min(1, (now - dsT) / 3600)) : 1;
+    if (!quoteOn && t > QUOTE_AT) { quoteOn = true; quoteT = now; q.classList.add('show'); }
+    if (quoteOn && now - quoteT > (SD + 1.8) * 1000) fb.classList.add('on');   // the 'final message' button, once the quote is done
+    if (quoteOn) qp = Math.min(1, (now - quoteT) / 2200);
+
+    // living flicker
+    for (let n = 0, m = pa > 0.003 ? N * 0.02 : 0; n < m; n++) {
+      const i = (Math.random() * N) | 0;
+      if (Math.random() < 0.5) TILE[i] = CU[i] * NR + CI[i];
+      else TILE[i] = CU[i] * NR + Math.min(NR - 1, Math.max(0, CI[i] + (Math.random() < 0.5 ? -1 : 1)));
+    }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#0b0b0c';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    if (qp > 0 && bgGrad) {
+      ctx.globalAlpha = qp;
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.globalAlpha = 1;
+    }
+
+    if (pa > 0.003) ctx.globalAlpha = pa;
+    for (let i = 0; i < N && pa > 0.003; i++) {
+      if (t < DL[i]) continue;
+      let x = X[i], y = Y[i], vx = VX[i], vy = VY[i];
+
+      vx += (HX[i] - x) * k;
+      vy += (HY[i] - y) * k;
+
+      const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy;
+      if (d2 < R2) {
+        const d = Math.sqrt(d2) + 0.01, qq = 1 - d / REPEL_RADIUS;
+        const p = qq * qq * REPEL_POWER * f;
+        vx += (dx / d) * p;
+        vy += (dy / d) * p;
+      }
+
+      vx *= damp; vy *= damp;
+      x += vx * f; y += vy * f;
+      X[i] = x; Y[i] = y; VX[i] = vx; VY[i] = vy;
+
+      const tile = TILE[i];
+      ctx.drawImage(atlas, (tile % ACOLS) * tw, Math.floor(tile / ACOLS) * th, tw, th,
+                    Math.round(x * dpr), Math.round(y * dpr), tw, th);
+    }
+
+    ctx.globalAlpha = 1;
+
+    // stars and petals
+    if (qp > 0) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const s of stars) {
+        const a = qp * (0.15 + 0.6 * (0.5 + 0.5 * Math.sin(now / 1000 * s.sp + s.ph)));
+        ctx.fillStyle = 'rgba(255,244,225,' + a.toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+      }
+      for (const p of petals) {
+        p.y += p.vy * dt;
+        p.x += Math.sin(now / 1000 * 0.8 + p.ph) * 22 * dt;
+        p.rot += p.vr * dt;
+        if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+        const a = (0.35 + 0.45 * p.hue) * qp;
+        ctx.fillStyle = p.hue > 0.5 ? 'rgba(255,176,200,' + a.toFixed(3) + ')' : 'rgba(255,222,232,' + a.toFixed(3) + ')';
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot + Math.sin(now / 1000 + p.ph) * 0.5);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 6.5 * p.s, 3.4 * p.s, 0, 0, 6.2832);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  // ---------- interaction ----------
+  let lastDown = 0, lastX = 0, lastY = 0;
+  ov.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+  ov.addEventListener('pointerdown', e => {
+    if (e.target.closest('#xfinal')) return;
+    const now = performance.now();
+    const dbl = now - lastDown < 350 && Math.hypot(e.clientX - lastX, e.clientY - lastY) < 60;
+    lastDown = now; lastX = e.clientX; lastY = e.clientY;
+    mx = e.clientX; my = e.clientY;
+    if (dbl) { lastDown = 0; replay(); } else burst(mx, my);
+  });
+  ov.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { mx = my = -9999; } });
+  ov.addEventListener('pointerleave', () => { mx = my = -9999; });
+  addEventListener('keydown', e => { if (ON && (e.key === 'r' || e.key === 'R')) replay(); });
+
+  let rz;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (ON && img.naturalWidth) build(); }, 250); });
+
+
+/* ---------- loading (the photo comes from portrait-photo.js) ---------- */
 let dataP = null;
 function loadData(){
   return dataP || (dataP = new Promise((res, rej)=>{
-    if(window.PORTRAIT_IMG) return res();
-    const s = document.createElement('script'); s.src = 'portrait-data.js?v=1'; s.onload = res; s.onerror = ()=>{ dataP = null; rej(); };
+    if(window.PORTRAIT_PHOTO) return res();
+    const s = document.createElement('script'); s.src = 'portrait-photo.js?v=1'; s.onload = res; s.onerror = ()=>{ dataP = null; rej(); };
     document.head.appendChild(s);
   }));
 }
-function loadImgs(){
-  if(img.width && mimg.width && pimg.width) return Promise.resolve();
-  return new Promise((res, rej)=>{
-    let n = 0; const ok = ()=>{ if(++n === 3) res(); };
-    img.onload = mimg.onload = pimg.onload = ok; img.onerror = mimg.onerror = pimg.onerror = rej;
-    img.src = PORTRAIT_IMG.SRC; mimg.src = PORTRAIT_IMG.MASK; pimg.src = PORTRAIT_IMG.PLATE;
-  });
+function loadImg(){
+  if(img.naturalWidth) return Promise.resolve();
+  return new Promise((res, rej)=>{ img.onload = res; img.onerror = rej; img.src = window.PORTRAIT_PHOTO; });
 }
 const pre = document.getElementById('toQuestions');          // start downloading while she answers the questions
 if(pre) pre.addEventListener('click', ()=>{ loadData().catch(()=>{}); });
 
 /* ---------- flow: after the ticket, before the bloom ---------- */
 async function enter(){
-  try{ await loadData(); await loadImgs(); }catch(e){ nextStep(); return; }   // could not load: just carry on
-  q.classList.remove('on','ww'); fb.classList.remove('on');
-  mouse.x = mouse.y = -999; mouse.vx = mouse.vy = 0;
-  ov.style.pointerEvents = ''; document.documentElement.classList.add('xpo-on');   // hide the page behind: no ticket peeking through
-  ov.classList.add('on'); ON = true; build();
-  t0 = performance.now(); lastT = t0; requestAnimationFrame(frame);
+  try{ await loadData(); await loadImg(); }catch(e){ nextStep(); return; }   // could not load: just carry on
+  fb.classList.remove('on'); mx = my = -9999;
+  ov.style.pointerEvents = ''; document.documentElement.classList.add('xpo-on');   // hide the page behind
+  ov.classList.add('on'); ON = true; last = performance.now(); build(); requestAnimationFrame(frame);
 }
-/* tap the portrait (not the card, not a drag) to watch it form again */
-let pd = null;
-ov.addEventListener('pointerdown', e=>{ pd = {x:e.clientX, y:e.clientY, t:performance.now()}; });
-ov.addEventListener('pointerup', e=>{
-  if(!pd || !ON) return; const d = Math.hypot(e.clientX-pd.x, e.clientY-pd.y), dt = performance.now()-pd.t; pd = null;
-  if(d > 12 || dt > 600 || e.target.closest('#xq')) return;
-  q.classList.remove('ww'); t0 = performance.now(); for(const k of cells) k.del = Math.random()*2.6;
-});
 fb.addEventListener('click', ()=>{
   ov.style.pointerEvents = 'none';
   nextStep();                       // the bloom fades in ON TOP of the portrait, so nothing else shows in between
