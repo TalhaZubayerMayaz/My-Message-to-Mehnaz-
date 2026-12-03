@@ -6,7 +6,7 @@ if(typeof FLOW === 'undefined' || typeof nextStep === 'undefined'){ console.erro
 const fl = document.createElement('link'); fl.rel = 'stylesheet';
 fl.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Dancing+Script:wght@600&display=swap';
 document.head.appendChild(fl);
-const st = document.createElement('style'); st.textContent = "\n#xpo{position:fixed;inset:0;z-index:90;display:none;background:#0b0b0c;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n#xpo.on{display:block}\nhtml.xpo-on .stage,html.xpo-on .heart-particle,html.xpo-on .burst-heart{visibility:hidden}\nhtml.xpo-on #bg{display:none}\n#xpo canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}\n#xpo #xhint{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top,0px));text-align:center;font:11px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#8a8a90;letter-spacing:.14em;padding:0 12px;text-transform:uppercase;transition:opacity 1.4s;pointer-events:none;z-index:3}\n@media (max-width:600px){#xpo #xhint{font-size:9.5px;letter-spacing:.06em}}\n#xpo #xq{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 7vw calc(130px + env(safe-area-inset-bottom,0px));box-sizing:border-box;text-align:center}\n#xpo #xq.instant,#xpo #xq.instant *{transition:none !important;animation:none !important}\n#xpo .moon{width:clamp(64px,13vmin,120px);aspect-ratio:1;border-radius:50%;margin-bottom:clamp(14px,4vh,40px);background:radial-gradient(circle at 36% 34%,#fffdf0 0%,#ffeeb8 48%,#e9c873 100%);box-shadow:0 0 36px 8px rgba(255,236,170,.38),0 0 120px 40px rgba(255,170,200,.16);opacity:0;transform:translateY(44px) scale(.7);transition:opacity 2.2s ease,transform 2.8s cubic-bezier(.2,.7,.2,1)}\n#xpo #xq.show .moon{opacity:1;transform:none;animation:xpulse 4.5s ease-in-out 2.8s infinite}\n@keyframes xpulse{0%,100%{box-shadow:0 0 36px 8px rgba(255,236,170,.38),0 0 120px 40px rgba(255,170,200,.16)}50%{box-shadow:0 0 52px 14px rgba(255,236,170,.55),0 0 150px 56px rgba(255,170,200,.24)}}\n#xpo .ln{margin:.12em 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-style:italic;font-weight:600;font-size:clamp(26px,min(6.4vw,7vh),62px);line-height:1.2;color:#fdf1f4;text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6);text-wrap:balance}\n#xpo .w{display:inline-block;opacity:0;transform:translateY(18px) scale(.96);filter:blur(9px);transition:opacity 1.2s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1.2s ease;transition-delay:calc(var(--i) * 1s + 1.3s)}\n#xpo #xq.show .w{opacity:1;transform:none;filter:blur(0)}\n#xpo .gold{color:#ffe7a1}\n#xpo .pink{color:#ffb3c6}\n#xpo #xq.show .gold{animation:xgold 3.4s ease-in-out 4.5s infinite}\n#xpo #xq.show .pink{animation:xpink 3.4s ease-in-out 6s infinite}\n@keyframes xgold{0%,100%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 10px rgba(255,226,140,.15)}50%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 24px rgba(255,226,140,.85)}}\n@keyframes xpink{0%,100%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 10px rgba(255,150,185,.15)}50%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 24px rgba(255,150,185,.85)}}\n#xpo .sig{margin-top:clamp(16px,4.5vh,44px);font-family:'Dancing Script','Segoe Script',cursive;font-weight:600;font-size:clamp(17px,3vmin,26px);color:#ffc9d6;letter-spacing:.03em;text-shadow:0 2px 14px rgba(0,0,0,.85);opacity:0;transform:translateY(10px);transition:opacity 1.8s ease,transform 1.8s ease}\n#xpo #xq.show .sig{opacity:.95;transform:none;transition-delay:var(--sd)}\n#xpo #xbar{position:absolute;z-index:4;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity 1.4s ease}\n#xpo #xbar.on{opacity:1;pointer-events:auto}\n#xpo #xfinal{box-sizing:border-box;padding:11px 20px;font:800 13px 'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--red,#e23b4e);background:#fff8f4;border:3px dashed var(--coral,#d97b73);border-radius:8px;box-shadow:0 4px 0 rgba(217,123,115,.4);cursor:pointer;touch-action:manipulation;white-space:nowrap}\n#xpo #xfinal:active{transform:translateY(2px)}\n#xpo #xagain{box-sizing:border-box;padding:8px 14px;font:700 11px 'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#ffc9d6;background:rgba(11,11,12,.6);border:1px dashed rgba(255,201,214,.65);border-radius:8px;cursor:pointer;touch-action:manipulation;white-space:nowrap}\n#xpo #xagain:active{transform:translateY(1px)}\n@media (max-height:480px){#xpo #xbar{left:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:none;flex-direction:row-reverse;gap:10px}#xpo #xfinal{padding:8px 14px;font-size:12px}#xpo #xq{padding-bottom:24px}}\n"; document.head.appendChild(st);
+const st = document.createElement('style'); st.textContent = "\n#xpo{position:fixed;inset:0;z-index:90;display:none;background:#0b0b0c;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n#xpo.on{display:block}\nhtml.xpo-on .stage,html.xpo-on .heart-particle,html.xpo-on .burst-heart{visibility:hidden}\nhtml.xpo-on #bg{display:none}\n#xpo canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}\n#xpo #xhint{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top,0px));text-align:center;font:11px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#8a8a90;letter-spacing:.14em;padding:0 12px;text-transform:uppercase;transition:opacity 1.4s;pointer-events:none;z-index:3}\n@media (max-width:600px){#xpo #xhint{font-size:9.5px;letter-spacing:.06em}}\n#xpo #xq{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 7vw calc(130px + env(safe-area-inset-bottom,0px));box-sizing:border-box;text-align:center}\n#xpo #xq.instant,#xpo #xq.instant *{transition:none !important;animation:none !important}\n#xpo .moon{width:clamp(64px,13vmin,120px);aspect-ratio:1;border-radius:50%;margin-bottom:clamp(14px,4vh,40px);background:radial-gradient(circle at 36% 34%,#fffdf0 0%,#ffeeb8 48%,#e9c873 100%);box-shadow:0 0 36px 8px rgba(255,236,170,.38),0 0 120px 40px rgba(255,170,200,.16);opacity:0;transform:translateY(44px) scale(.7);transition:opacity 1.6s ease,transform 2.1s cubic-bezier(.2,.7,.2,1)}\n#xpo #xq.show .moon{opacity:1;transform:none;animation:xpulse 4.5s ease-in-out 2.1s infinite}\n@keyframes xpulse{0%,100%{box-shadow:0 0 36px 8px rgba(255,236,170,.38),0 0 120px 40px rgba(255,170,200,.16)}50%{box-shadow:0 0 52px 14px rgba(255,236,170,.55),0 0 150px 56px rgba(255,170,200,.24)}}\n#xpo .ln{margin:.12em 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-style:italic;font-weight:600;font-size:clamp(26px,min(6.4vw,7vh),62px);line-height:1.2;color:#fdf1f4;text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6);text-wrap:balance}\n#xpo .w{display:inline-block;opacity:0;transform:translateY(18px) scale(.96);filter:blur(9px);transition:opacity 1.2s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),filter 1.2s ease;transition-delay:calc(var(--i) * 1s + 0.7s)}\n#xpo #xq.show .w{opacity:1;transform:none;filter:blur(0)}\n#xpo .gold{color:#ffe7a1}\n#xpo .pink{color:#ffb3c6}\n#xpo #xq.show .gold{animation:xgold 3.4s ease-in-out 3.5s infinite}\n#xpo #xq.show .pink{animation:xpink 3.4s ease-in-out 4.5s infinite}\n@keyframes xgold{0%,100%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 10px rgba(255,226,140,.15)}50%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 24px rgba(255,226,140,.85)}}\n@keyframes xpink{0%,100%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 10px rgba(255,150,185,.15)}50%{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 24px rgba(255,150,185,.85)}}\n#xpo .sig{margin-top:clamp(16px,4.5vh,44px);font-family:'Dancing Script','Segoe Script',cursive;font-weight:600;font-size:clamp(17px,3vmin,26px);color:#ffc9d6;letter-spacing:.03em;text-shadow:0 2px 14px rgba(0,0,0,.85);opacity:0;transform:translateY(10px);transition:opacity 1.8s ease,transform 1.8s ease}\n#xpo #xq.show .sig{opacity:.95;transform:none;transition-delay:var(--sd)}\n#xpo #xbar{position:absolute;z-index:4;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity 1.4s ease}\n#xpo #xbar.on{opacity:1;pointer-events:auto}\n#xpo #xfinal{box-sizing:border-box;padding:11px 20px;font:800 13px 'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--red,#e23b4e);background:#fff8f4;border:3px dashed var(--coral,#d97b73);border-radius:8px;box-shadow:0 4px 0 rgba(217,123,115,.4);cursor:pointer;touch-action:manipulation;white-space:nowrap}\n#xpo #xfinal:active{transform:translateY(2px)}\n#xpo #xagain{box-sizing:border-box;padding:8px 14px;font:700 11px 'Trebuchet MS','Segoe UI',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#ffc9d6;background:rgba(11,11,12,.6);border:1px dashed rgba(255,201,214,.65);border-radius:8px;cursor:pointer;touch-action:manipulation;white-space:nowrap}\n#xpo #xagain:active{transform:translateY(1px)}\n@media (max-height:480px){#xpo #xbar{left:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:none;flex-direction:row-reverse;gap:10px}#xpo #xfinal{padding:8px 14px;font-size:12px}#xpo #xq{padding-bottom:24px}}\n"; document.head.appendChild(st);
 const ov = document.createElement('div'); ov.id = 'xpo';
 ov.innerHTML = '<canvas></canvas><div id="xq"><div class="moon"></div><div id="xqtext"></div><div class="sig" id="xsig">&mdash; from 1625 meters away</div></div>' +
   '<div id="xhint">move to touch &middot; tap to scatter &middot; double-tap to replay</div>' +
@@ -17,16 +17,17 @@ document.body.appendChild(ov);
 
   // ---------- settings you can tweak ----------
   const FONT_DESKTOP = 5.5;    // smaller = finer picture (heavier on weak phones)
-  const FONT_MOBILE  = 5.2;
-  const MAX_CELLS    = 32000;  // safety cap so big screens stay smooth
-  const MAX_CELLS_MOBILE = 15000;
+  const FONT_MOBILE  = 3.6;    // the whole picture is shown, so on a phone it is smaller: finer letters keep the detail
+  const MAX_CELLS    = 60000;  // safety cap so big screens stay smooth
+  const MAX_CELLS_MOBILE = 38000;
   const REPEL_RADIUS = 85;     // mouse / finger push area (px)
   const REPEL_POWER  = 3.2;
   const GAMMA        = 0.75;   // higher = darker mid-tones
   const LOCAL        = 0.35;   // detail boost (0 = off)
-  const BUILD_TIME   = 3.4;    // seconds the picture takes to build itself (bigger = slower)
-  const DISSOLVE_AT  = 9;     // when the picture starts to drift away (bigger = stays longer)
-  const QUOTE_AT     = DISSOLVE_AT + 2.6;   // when the quote scene begins (on its own, no picture behind)
+  const BUILD_TIME   = 4.4;    // seconds the picture takes to build itself (bigger = slower)
+  const DISSOLVE_AT  = 18;     // when the picture starts to drift away (bigger = stays longer)
+  const DISSOLVE_TIME = 2.4;   // seconds the picture takes to dissolve completely
+  const QUOTE_AT     = DISSOLVE_AT + 1.5;   // when the quote scene begins (the picture is almost gone by then)
   const LEVELS       = 10;     // colour steps per channel
   // --------------------------------------------
 
@@ -58,14 +59,14 @@ document.body.appendChild(ov);
         const s = document.createElement('span');
         s.className = 'w' + (cls ? ' ' + cls : '');
         s.textContent = txt;
-        s.style.setProperty('--i', (n * 0.23 + li * 0.5).toFixed(2));
+        s.style.setProperty('--i', (n * 0.2 + li * 0.35).toFixed(2));
         p.appendChild(s);
         p.appendChild(document.createTextNode(' '));
         n++;
       });
       box.appendChild(p);
     });
-    SD = 1.3 + n * 0.23 + QUOTE.length * 0.5 + 0.8; sig.style.setProperty('--sd', SD.toFixed(2) + 's');
+    SD = 0.7 + n * 0.2 + QUOTE.length * 0.35 + 0.6; sig.style.setProperty('--sd', SD.toFixed(2) + 's');
   })();
 
   let quoteOn = false, quoteT = 0, qp = 0;
@@ -78,7 +79,7 @@ document.body.appendChild(ov);
   }
 
   // ---------- state ----------
-  let W, H, cw, ch, tw, th, atlas, stat, sctx, settled = false, lastAct = 0, maxDL = 5, QL = 0, ema = 16;
+  let W, H, cw, ch, tw, th, atlas, stat, sctx, settled = false, lastAct = 0, maxDL = 5, QL = 0, ema = 16, imgTop = 0, imgH = 1;
   const QMUL = [1, 0.65, 0.45];
   let N = 0, X, Y, VX, VY, HX, HY, DL, CI, CU, TILE;
   let t0 = performance.now(), last = t0;
@@ -130,25 +131,25 @@ document.body.appendChild(ov);
     stat = document.createElement('canvas'); stat.width = cv.width; stat.height = cv.height;
     sctx = stat.getContext('2d', { alpha: false }); sctx.imageSmoothingEnabled = false; settled = false;
 
+    // the WHOLE picture is shown, fitted to the screen (phone, tablet or laptop)
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const scale = Math.min(W / iw, H / ih) * 0.96;
+    const dispW = iw * scale, dispH = ih * scale;
+
     let fs = W < 600 ? FONT_MOBILE : FONT_DESKTOP;
-    fs = Math.max(fs, Math.sqrt((W * H) / (0.6 * ((W < 600 ? MAX_CELLS_MOBILE : MAX_CELLS) * QMUL[QL]))));
+    fs = Math.max(fs, Math.sqrt((dispW * dispH) / (0.6 * ((W < 600 ? MAX_CELLS_MOBILE : MAX_CELLS) * QMUL[QL]))));
     cw = fs * 0.6; ch = fs;
 
-    // the picture fills the whole screen ("cover"): crop what does not fit
-    const iw = img.naturalWidth, ih = img.naturalHeight;
-    const scale = Math.max(W / iw, H / ih);
-    const sw = W / scale, sh = H / scale;
-    const sx = (iw - sw) / 2, sy = (ih - sh) / 2;
-
-    const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch);
+    const cols = Math.floor(dispW / cw), rows = Math.floor(dispH / ch);
     const ox = (W - cols * cw) / 2, oy = (H - rows * ch) / 2;
+    imgTop = oy; imgH = rows * ch;
 
     const s = document.createElement('canvas');
     s.width = cols; s.height = rows;
     const sc = s.getContext('2d', { willReadFrequently: true });
     sc.imageSmoothingEnabled = true;
     sc.imageSmoothingQuality = 'high';
-    sc.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
+    sc.drawImage(img, 0, 0, iw, ih, 0, 0, cols, rows);
     const d = sc.getImageData(0, 0, cols, rows).data;
 
     // brightness: mix of luma and strongest colour channel (keeps the red scarf bright)
@@ -243,7 +244,7 @@ document.body.appendChild(ov);
       X[i] = HX[i] + Math.cos(a) * dist;
       Y[i] = HY[i] + Math.sin(a) * dist;
       VX[i] = 0; VY[i] = 0;
-      DL[i] = (HY[i] / H) * BUILD_TIME + Math.random() * 1.1;
+      DL[i] = ((HY[i] - imgTop) / imgH) * BUILD_TIME + Math.random() * 1.1;
     }
     for (const p of petals) { p.x = Math.random() * W; p.y = -Math.random() * H; }
     t0 = performance.now();
@@ -301,7 +302,7 @@ document.body.appendChild(ov);
     const t = (now - t0) / 1000;
     ema += (dt * 1000 - ema) * 0.06;
     if (t > 1 && t < 7 && ema > 30 && QL < 2 && !dissolving) { QL++; ema = 16; build(); return; }   // phone too slow: fewer characters
-    const k = (dissolving ? 0 : 0.035) * f, damp = Math.pow(dissolving ? 0.965 : 0.84, f);
+    const k = (dissolving ? 0 : 0.035) * f, damp = Math.pow(dissolving ? 0.95 : 0.84, f);
     const R2 = REPEL_RADIUS * REPEL_RADIUS;
 
     // timeline: build -> hold -> picture drifts away -> quote scene on its own
@@ -310,16 +311,16 @@ document.body.appendChild(ov);
       const cx = W / 2, cy = H / 2;
       for (let i = 0; i < N; i++) {
         const dx = X[i] - cx, dy = Y[i] - cy, dd = Math.hypot(dx, dy) + 1;
-        const p = 1 + Math.random() * 4;
+        const p = 2 + Math.random() * 6;
         VX[i] += (dx / dd) * p + (Math.random() - 0.5) * 2;
         VY[i] += (dy / dd) * p - Math.random() * 1.5;
       }
     }
     if (!settled && !dissolving && !quoteOn && t > maxDL + 2 && now - lastAct > 1500) enterSettled();
-    pa = dissolving ? 1 - smooth(Math.min(1, (now - dsT) / 3600)) : 1;
+    pa = dissolving ? 1 - smooth(Math.min(1, (now - dsT) / (DISSOLVE_TIME * 1000))) : 1;
     if (!quoteOn && t > QUOTE_AT) { quoteOn = true; quoteT = now; q.classList.add('show'); }
-    if (quoteOn && now - quoteT > (SD + 1.8) * 1000) bar.classList.add('on');   // the buttons, once the quote is done
-    if (quoteOn) qp = Math.min(1, (now - quoteT) / 2200);
+    if (quoteOn && now - quoteT > (SD + 1.6) * 1000) bar.classList.add('on');   // the buttons, once the quote is done
+    if (quoteOn) qp = Math.min(1, (now - quoteT) / 1600);
 
     // living flicker
     for (let n = 0, m = pa > 0.003 ? N * 0.02 : 0; n < m; n++) {
