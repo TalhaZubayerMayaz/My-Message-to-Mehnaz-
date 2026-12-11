@@ -1158,9 +1158,7 @@ function render(user){
 }
 
 /* Games tab: a small grid of mini-games, each opens full-screen in its own file */
-const GAMES = [
-  { id:"snake", name:"Snake", desc:"Classic grid snake", color:"linear-gradient(135deg,#2e8b57,#123524)" }
-];
+let GAMES = []; // filled by games-config.js, loaded fresh below (never cached)
 function renderGames(){
   const box = $("ggrid"); box.textContent = "";
   GAMES.forEach(g => {
@@ -1176,7 +1174,26 @@ function renderGames(){
     box.appendChild(b);
   });
 }
-renderGames();
+// Load games-config.js fresh every time (a time-based query string beats the
+// browser's and GitHub Pages' caching, so you never have to bump a version
+// number by hand when you edit that file).
+function loadGamesList(){
+  return new Promise(resolve => {
+    const tag = document.createElement("script");
+    tag.src = "games-config.js?t=" + Date.now();
+    tag.onload = resolve;
+    tag.onerror = resolve;
+    document.head.appendChild(tag);
+  });
+}
+loadGamesList().then(() => {
+  GAMES = window.GAMES_LIST || [];
+  renderGames();
+  if(!GAMES.length){
+    $("ggrid").textContent = "";
+    $("ggrid").appendChild(emptyState("No games added yet."));
+  }
+});
 $("gfClose").addEventListener("click", () => { $("gameFrame").classList.add("hidden"); $("gfIframe").src = "about:blank"; });
 function setTab(which){
   $("app").classList.toggle("view-games", which === "games");
