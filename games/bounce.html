@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Brick Breaker</title>
+<style>
+  :root{ --ink:#f6edfb; --muted:#b5a2c9; --rose:#f2799f; --rose2:#d4568f; }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:#1b0f2e;color:var(--ink);font-family:system-ui,sans-serif;overflow:hidden;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+  #wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+  #hud{display:flex;justify-content:space-between;width:100%;max-width:360px;font-size:14px;color:var(--muted)}
+  #hud b{color:var(--ink)}
+  canvas{background:linear-gradient(180deg,#2a1745,#150d24);border-radius:14px;border:1px solid rgba(255,255,255,.12);max-width:100%;max-height:65vh;touch-action:none}
+  #hint{font-size:12px;color:var(--muted);text-align:center}
+  #over{position:fixed;inset:0;background:rgba(10,5,20,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:20px}
+  #over.show{display:flex}
+  #over h2{font-size:24px}
+  #again{padding:12px 26px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff;font-weight:700;font-size:15px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">Score: <b id="score">0</b> &nbsp; Level: <b id="level">1</b> &nbsp; Lives: <b id="lives">3</b></div>
+  <canvas id="c" width="320" height="420"></canvas>
+  <div id="hint">Drag or use arrow keys to move the paddle</div>
+</div>
+<div id="over">
+  <h2 id="overTitle">Game over</h2>
+  <div id="finalScore"></div>
+  <button id="again">Play again</button>
+</div>
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const W = cv.width, H = cv.height;
+const COLORS = ["#5ac8fa","#4cd37a","#ffd34d","#ff8a65","#d4568f"];
+const ROWS = 5, COLS = 8, BRICK_W = W / COLS, BRICK_H = 16, BRICK_TOP = 36, GAP = 3;
+const PADDLE_W = 64, PADDLE_H = 10, BALL_R = 6;
+
+let paddle, paddleTarget, ball, bricks, score, lives, level, running, dropped;
+
+function loadBest(){ try{ return +(localStorage.getItem("breakoutBest")||0); }catch(e){ return 0; } }
+function saveBest(v){ try{ localStorage.setItem("breakoutBest", v); }catch(e){} }
+
+function buildBricks(lvl){
+  const list = [];
+  for(let r = 0; r < ROWS; r++){
+    for(let c = 0; c < COLS; c++){
+      if(lvl > 1 && r === ROWS - 1 && (c + lvl) % 4 === 0) continue;
+      list.push({ r, c, alive:true, hp: r === 0 && lvl > 2 ? 2 : 1 });
+    }
+  }
+  return list;
+}
+function resetBall(){
+  ball = { x: W/2, y: H - 46, vx: 2.6 + level * 0.15, vy: -3.4 - level * 0.1 };
+  dropped = false;
+}
+function startLevel(lvl){
+  level = lvl;
+  bricks = buildBricks(lvl);
+  paddle = { x: W/2 - PADDLE_W/2 };
+  paddleTarget = paddle.x;
+  resetBall();
+  document.getElementById("level").textContent = level;
+}
+function reset(){
+  score = 0; lives = 3; running = true;
+  document.getElementById("score").textContent = score;
+  document.getElementById("lives").textContent = lives;
+  document.getElementById("over").classList.remove("show");
+  startLevel(1);
+  requestAnimationFrame(loop);
+}
+function loseLife(){
+  lives--;
+  document.getElementById("lives").textContent = lives;
+  if(lives <= 0){ endGame(false); return; }
+  resetBall();
+}
+function endGame(won){
+  running = false;
+  const best = loadBest();
+  if(score > best) saveBest(score);
+  document.getElementById("overTitle").textContent = won ? "Level clear!" : "Game over";
+  document.getElementById("finalScore").textContent = "Score: " + score;
+  document.getElementById("over").classList.add("show");
+}
+document.getElementById("again").addEventListener("click", () => {
+  const won = document.getElementById("overTitle").textContent === "Level clear!";
+  document.getElementById("over").classList.remove("show");
+  running = true;
+  if(won) startLevel(level + 1); else reset();
+  requestAnimationFrame(loop);
+});
+
+function step(){
+  paddle.x += (paddleTarget - paddle.x) * 0.3;
+  if(!dropped){ ball.x = paddle.x + PADDLE_W/2; return; }
+  ball.x += ball.vx; ball.y += ball.vy;
+  if(ball.x - BALL_R < 0){ ball.x = BALL_R; ball.vx *= -1; }
+  if(ball.x + BALL_R > W){ ball.x = W - BALL_R; ball.vx *= -1; }
+  if(ball.y - BALL_R < 0){ ball.y = BALL_R; ball.vy *= -1; }
+
+  const py = H - 24;
+  if(ball.vy > 0 && ball.y + BALL_R >= py && ball.y + BALL_R <= py + PADDLE_H + 6
+     && ball.x >= paddle.x - 4 && ball.x <= paddle.x + PADDLE_W + 4){
+    ball.y = py - BALL_R;
+    const hit = (ball.x - (paddle.x + PADDLE_W/2)) / (PADDLE_W/2);
+    const speed = Math.hypot(ball.vx, ball.vy);
+    ball.vx = hit * speed * 0.9;
+    ball.vy = -Math.sqrt(Math.max(speed*speed - ball.vx*ball.vx, 4));
+  }
+
+  for(const b of bricks){
+    if(!b.alive) continue;
+    const bx = b.c * BRICK_W + GAP/2, by = BRICK_TOP + b.r * (BRICK_H + GAP);
+    const bw = BRICK_W - GAP, bh = BRICK_H;
+    if(ball.x + BALL_R > bx && ball.x - BALL_R < bx + bw && ball.y + BALL_R > by && ball.y - BALL_R < by + bh){
+      b.hp--;
+      if(b.hp <= 0){ b.alive = false; score += 10; }
+      else score += 5;
+      document.getElementById("score").textContent = score;
+      const overlapX = Math.min(ball.x + BALL_R - bx, bx + bw - (ball.x - BALL_R));
+      const overlapY = Math.min(ball.y + BALL_R - by, by + bh - (ball.y - BALL_R));
+      if(overlapX < overlapY) ball.vx *= -1; else ball.vy *= -1;
+      break;
+    }
+  }
+
+  if(ball.y - BALL_R > H){ loseLife(); }
+  if(bricks.every(b => !b.alive)) endGame(true);
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  bricks.forEach(b => {
+    if(!b.alive) return;
+    const bx = b.c * BRICK_W + GAP/2, by = BRICK_TOP + b.r * (BRICK_H + GAP);
+    ctx.fillStyle = COLORS[b.r % COLORS.length];
+    ctx.globalAlpha = b.hp > 1 ? 1 : 0.85;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, BRICK_W - GAP, BRICK_H, 4);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+  ctx.fillStyle = "#ffc7da";
+  ctx.beginPath();
+  ctx.roundRect(paddle.x, H - 24, PADDLE_W, PADDLE_H, 6);
+  ctx.fill();
+  const grd = ctx.createRadialGradient(ball.x-2, ball.y-2, 1, ball.x, ball.y, BALL_R);
+  grd.addColorStop(0, "#fff"); grd.addColorStop(1, "#d4568f");
+  ctx.fillStyle = grd;
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, BALL_R, 0, 7);
+  ctx.fill();
+}
+function loop(){
+  if(!running) return;
+  step();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function movePaddleTo(clientX){
+  const rect = cv.getBoundingClientRect();
+  const scale = W / rect.width;
+  let x = (clientX - rect.left) * scale - PADDLE_W/2;
+  paddleTarget = Math.max(0, Math.min(W - PADDLE_W, x));
+}
+// Mouse: the paddle follows the cursor on hover, no click needed.
+// Touch: the paddle follows a finger only while it's dragging on the canvas.
+cv.addEventListener("pointerdown", e => { movePaddleTo(e.clientX); if(!dropped) dropped = true; e.preventDefault(); });
+cv.addEventListener("pointermove", e => {
+  if(e.pointerType === "mouse" || e.buttons) movePaddleTo(e.clientX);
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "ArrowLeft") paddleTarget = Math.max(0, paddleTarget - 24);
+  else if(e.key === "ArrowRight") paddleTarget = Math.min(W - PADDLE_W, paddleTarget + 24);
+  else if(e.key === " " && !dropped) dropped = true;
+});
+reset();
+draw();
+</script>
+</body>
+</html>
