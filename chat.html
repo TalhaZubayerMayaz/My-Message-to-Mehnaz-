@@ -76,6 +76,25 @@ header small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
 .av.sm{width:38px;height:38px;font-size:19px;cursor:default}
 body.nostars::before{display:none}
 #app.home #list,#app.home #replybar,#app.home #attachbar,#app.home form,#app.home #back{display:none}
+#tabbar{display:none;position:absolute;left:0;right:0;bottom:0;z-index:4;padding:8px 16px calc(8px + var(--safe-bottom));gap:6px;background:rgba(21,13,36,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--edge)}
+#app.home #tabbar{display:flex}
+#app:not(.home) #tabbar{display:none}
+.tabbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer}
+.tabbtn svg{width:22px;height:22px}
+.tabbtn.on{color:var(--glow)}
+#app.home{padding-bottom:62px}
+#app.home.view-games #chats,#app.home.view-games #search,#app.home.view-games #fab{display:none}
+#app.home.view-chat #gamesHome{display:none}
+#gamesHome{flex:1;overflow-y:auto;padding:14px}
+.ggrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.gcard{border:0;border-radius:18px;padding:18px 14px;text-align:left;color:#fff;cursor:pointer;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.gcard b{font-size:15px}
+.gcard span{font-size:12px;opacity:.85}
+#gameFrame{position:fixed;inset:0;z-index:25;background:#0b0614;display:flex;flex-direction:column}
+#gameFrame.hidden{display:none}
+#gameFrame .gfhead{padding:calc(10px + var(--safe-top)) 14px 10px;display:flex;align-items:center;gap:10px;background:rgba(21,13,36,.9);border-bottom:1px solid var(--edge)}
+#gameFrame .gfhead b{flex:1;font-family:"Fraunces",serif;font-style:italic;color:var(--glow)}
+#gameFrame iframe{flex:1;border:0;width:100%}
 #app:not(.home) #chats,#app:not(.home) #fab{display:none}
 #chats{flex:1;overflow-y:auto;padding:8px 10px}
 #search{display:block;width:calc(100% - 24px);margin:12px 12px 4px;padding:11px 18px;border-radius:999px;border:1px solid var(--edge);background:rgba(0,0,0,.25);color:var(--ink)}
@@ -227,8 +246,19 @@ button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     </div>
   </header>
   <input id="search" type="search" placeholder="Search people or groups" aria-label="Search people or groups" autocomplete="off">
+  <div id="gamesHome"><div class="ggrid" id="ggrid"></div></div>
   <div id="chats"></div>
   <button id="fab" type="button" aria-label="New chat">+</button>
+  <div id="tabbar">
+    <button class="tabbtn on" id="tabGames" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="12" rx="4"/><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></svg>
+      Games
+    </button>
+    <button class="tabbtn" id="tabChat" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H7l-3 3V5z"/></svg>
+      Chat
+    </button>
+  </div>
   <div id="list"></div>
   <div id="typing" class="typing hidden"><div class="av xs tav" id="typingAv"></div><div class="tcol"><div class="tname" id="typingName"></div><div class="bubble"><span></span><span></span><span></span></div></div></div>
   <div id="replybar" class="pbar hidden">
@@ -294,6 +324,11 @@ button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 </div>
 
 <div id="viewer" class="hidden"><img id="viewerImg" alt="Shared photo"></div>
+
+<div id="gameFrame" class="hidden">
+  <div class="gfhead"><button class="round small" id="gfClose" type="button" aria-label="Close game">←</button><b id="gfTitle"></b></div>
+  <iframe id="gfIframe" title="Game" allow="autoplay"></iframe>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1121,6 +1156,37 @@ function render(user){
   if(nearBottom || !loaded) list.scrollTop = list.scrollHeight;
   loaded = true;
 }
+
+/* Games tab: a small grid of mini-games, each opens full-screen in its own file */
+const GAMES = [
+  { id:"snake", name:"Snake", desc:"Classic grid snake", color:"linear-gradient(135deg,#2e8b57,#123524)" }
+];
+function renderGames(){
+  const box = $("ggrid"); box.textContent = "";
+  GAMES.forEach(g => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "gcard";
+    b.style.background = g.color;
+    b.innerHTML = "<b>" + g.name + "</b><span>" + g.desc + "</span>";
+    b.addEventListener("click", () => {
+      $("gfTitle").textContent = g.name;
+      $("gfIframe").src = "games/" + g.id + ".html";
+      $("gameFrame").classList.remove("hidden");
+    });
+    box.appendChild(b);
+  });
+}
+renderGames();
+$("gfClose").addEventListener("click", () => { $("gameFrame").classList.add("hidden"); $("gfIframe").src = "about:blank"; });
+function setTab(which){
+  $("app").classList.toggle("view-games", which === "games");
+  $("app").classList.toggle("view-chat", which === "chat");
+  $("tabGames").classList.toggle("on", which === "games");
+  $("tabChat").classList.toggle("on", which === "chat");
+}
+$("tabGames").addEventListener("click", () => setTab("games"));
+$("tabChat").addEventListener("click", () => setTab("chat"));
+setTab("games");
 
 $("list").addEventListener("click", e => {
   if(e.target === $("list")){ selId = null; document.querySelectorAll(".row.sel").forEach(r => r.classList.remove("sel")); }
