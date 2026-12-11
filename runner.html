@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Dash Runner</title>
+<style>
+  :root{ --ink:#f6edfb; --muted:#b5a2c9; --rose:#f2799f; --rose2:#d4568f; }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:#0b0614;color:var(--ink);font-family:system-ui,sans-serif;overflow:hidden;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+  #wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+  #hud{display:flex;justify-content:space-between;width:100%;max-width:380px;font-size:14px;color:var(--muted)}
+  #hud b{color:var(--ink)}
+  canvas{background:#15101f;border-radius:14px;border:1px solid rgba(255,255,255,.12);max-width:100%;max-height:65vh;touch-action:none}
+  #hint{font-size:12px;color:var(--muted);text-align:center}
+  #over{position:fixed;inset:0;background:rgba(10,5,20,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:20px}
+  #over.show{display:flex}
+  #over h2{font-size:24px}
+  #again{padding:12px 26px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff;font-weight:700;font-size:15px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">Score: <b id="score">0</b> &nbsp; Best: <b id="best">0</b></div>
+  <canvas id="c" width="320" height="480"></canvas>
+  <div id="hint">Swipe left/right to change lane, swipe up to jump</div>
+</div>
+<div id="over">
+  <h2>Game over</h2>
+  <div id="finalScore"></div>
+  <button id="again">Play again</button>
+</div>
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const W = cv.width, H = cv.height;
+const LANES = 3, LANE_W = W / LANES;
+const GROUND_Y = H - 70;
+const PLAYER_W = 34, PLAYER_H = 46;
+
+let lane, player, obstacles, speed, score, best, running, spawnTimer, dist;
+
+function loadBest(){ try{ return +(localStorage.getItem("runnerBest")||0); }catch(e){ return 0; } }
+function saveBest(v){ try{ localStorage.setItem("runnerBest", v); }catch(e){} }
+best = loadBest();
+document.getElementById("best").textContent = best;
+
+function laneX(l){ return l * LANE_W + LANE_W/2; }
+
+function reset(){
+  lane = 1;
+  player = { y: 0, vy: 0, onGround: true, leanX: laneX(1) };
+  obstacles = [];
+  speed = 4.2; score = 0; running = true; spawnTimer = 0; dist = 0;
+  document.getElementById("score").textContent = score;
+  document.getElementById("over").classList.remove("show");
+  requestAnimationFrame(loop);
+}
+function jump(){
+  if(!running) return;
+  if(player.onGround){ player.vy = -9.5; player.onGround = false; }
+}
+function changeLane(d){
+  if(!running) return;
+  lane = Math.max(0, Math.min(LANES - 1, lane + d));
+}
+function spawnObstacle(){
+  const kinds = ["block","block","low"]; // "low" needs a jump, "block" needs a lane change
+  const kind = kinds[Math.floor(Math.random()*kinds.length)];
+  const l = Math.floor(Math.random()*LANES);
+  obstacles.push({ lane:l, y:-40, kind });
+}
+function endGame(){
+  running = false;
+  if(score > best){ best = score; saveBest(best); document.getElementById("best").textContent = best; }
+  document.getElementById("finalScore").textContent = "Score: " + score;
+  document.getElementById("over").classList.add("show");
+}
+function step(){
+  dist += speed;
+  speed = Math.min(9, 4.2 + dist / 1800);
+  score = Math.floor(dist / 10);
+  document.getElementById("score").textContent = score;
+
+  player.leanX += (laneX(lane) - player.leanX) * 0.25;
+  if(!player.onGround){
+    player.vy += 0.55;
+    player.y += player.vy;
+    if(player.y >= 0){ player.y = 0; player.vy = 0; player.onGround = true; }
+  }
+
+  spawnTimer -= speed;
+  if(spawnTimer <= 0){ spawnObstacle(); spawnTimer = 150 - Math.min(70, dist / 60); }
+
+  const playerTop = GROUND_Y - PLAYER_H + player.y;
+  for(const o of obstacles){
+    o.y += speed;
+    const ox = laneX(o.lane);
+    const sameLane = Math.abs(ox - player.leanX) < LANE_W * 0.4;
+    const obTop = o.kind === "low" ? GROUND_Y - 16 : GROUND_Y - 54;
+    const obH = o.kind === "low" ? 16 : 54;
+    const overlapY = o.y + 10 > playerTop && o.y - 10 < playerTop + PLAYER_H;
+    if(sameLane && overlapY){
+      // low obstacles can be jumped; block obstacles must be dodged by lane
+      if(o.kind === "low" && !player.onGround && player.y < -14){ /* cleared it */ }
+      else { endGame(); return; }
+    }
+  }
+  obstacles = obstacles.filter(o => o.y < H + 40);
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // lane guides
+  ctx.strokeStyle = "rgba(255,255,255,.08)";
+  for(let i = 1; i < LANES; i++){
+    ctx.beginPath(); ctx.moveTo(i*LANE_W, 0); ctx.lineTo(i*LANE_W, H); ctx.stroke();
+  }
+  ctx.fillStyle = "rgba(255,255,255,.08)";
+  ctx.fillRect(0, GROUND_Y + 2, W, 3);
+
+  obstacles.forEach(o => {
+    const x = laneX(o.lane);
+    ctx.fillStyle = o.kind === "low" ? "#ffd34d" : "#d4568f";
+    if(o.kind === "low") ctx.fillRect(x - 22, o.y - 8, 44, 16);
+    else ctx.fillRect(x - 20, o.y - 54, 40, 54);
+  });
+
+  const px = player.leanX, py = GROUND_Y - PLAYER_H + player.y;
+  ctx.fillStyle = "#ffc7da";
+  ctx.beginPath();
+  ctx.roundRect(px - PLAYER_W/2, py, PLAYER_W, PLAYER_H, 10);
+  ctx.fill();
+  ctx.fillStyle = "#2a1745";
+  ctx.beginPath();
+  ctx.arc(px, py + 12, 7, 0, 7);
+  ctx.fill();
+}
+function loop(){
+  if(!running) return;
+  step();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+let sx = 0, sy = 0;
+cv.addEventListener("touchstart", e => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; }, { passive:true });
+cv.addEventListener("touchend", e => {
+  const t = e.changedTouches[0];
+  const dx = t.clientX - sx, dy = t.clientY - sy;
+  if(Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+  if(Math.abs(dx) > Math.abs(dy)) changeLane(dx > 0 ? 1 : -1);
+  else if(dy < 0) jump();
+}, { passive:true });
+document.addEventListener("keydown", e => {
+  if(e.key === "ArrowLeft") changeLane(-1);
+  else if(e.key === "ArrowRight") changeLane(1);
+  else if(e.key === "ArrowUp" || e.key === " ") jump();
+});
+document.getElementById("again").addEventListener("click", reset);
+reset();
+draw();
+</script>
+</body>
+</html>
