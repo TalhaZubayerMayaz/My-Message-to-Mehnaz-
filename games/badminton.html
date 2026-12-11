@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Badminton</title>
+<style>
+  :root{ --ink:#f6edfb; --muted:#b5a2c9; --rose:#f2799f; --rose2:#d4568f; --glass:rgba(255,255,255,.08); --edge:rgba(255,255,255,.14); }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:#0b0614;color:var(--ink);font-family:system-ui,sans-serif;overflow:hidden;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+  #wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+  .hidden{display:none!important}
+  #hud{display:flex;justify-content:space-between;width:100%;max-width:320px;font-size:14px;color:var(--muted)}
+  #hud b{color:var(--ink)}
+  canvas{background:linear-gradient(180deg,#123524,#0c2418);border-radius:14px;border:1px solid var(--edge);max-width:100%;max-height:65vh;touch-action:none}
+  #hint{font-size:12px;color:var(--muted);text-align:center}
+  #picker{width:100%;max-width:320px;display:flex;flex-direction:column;gap:8px}
+  #picker h2{font-family:serif;font-style:italic;color:#ffc7da;text-align:center;margin-bottom:6px}
+  .opt{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);color:var(--ink);cursor:pointer;text-align:left}
+  .opt:hover{background:rgba(255,255,255,.14)}
+  #waiting{text-align:center;color:var(--muted);font-size:14px}
+  #over{position:fixed;inset:0;background:rgba(10,5,20,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:20px}
+  #over.show{display:flex}
+  #over h2{font-size:24px}
+  #again{padding:12px 26px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff;font-weight:700;font-size:15px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="picker">
+    <h2>Badminton</h2>
+    <div id="pickList"></div>
+    <div id="pickEmpty" class="hidden" style="color:var(--muted);text-align:center;font-size:13px">No one else to challenge yet.</div>
+  </div>
+  <div id="waiting" class="hidden">Waiting for the other player to open this game…</div>
+  <div id="hud" class="hidden">
+    <span id="nameTop">—</span><b id="score">0 - 0</b><span id="nameBottom">You</span>
+  </div>
+  <canvas id="c" width="300" height="460" class="hidden"></canvas>
+  <div id="hint" class="hidden">Drag left/right along your side to move your racket</div>
+</div>
+<div id="over">
+  <h2 id="overTitle">Game over</h2>
+  <button id="again">Play again</button>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB0bpAm9BCnjFh1MsMi6vkKEDYI_IQWLEI",
+  authDomain: "our-chat-90ea8.firebaseapp.com",
+  projectId: "our-chat-90ea8",
+  storageBucket: "our-chat-90ea8.firebasestorage.app",
+  messagingSenderId: "199729357758",
+  appId: "1:199729357758:web:af60b7ed8106cd46440fef"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+const cv = $("c"), ctx = cv.getContext("2d");
+const W = cv.width, H = cv.height;
+const WIN_SCORE = 5;
+const PADDLE_W = 56, NET_Y = H / 2;
+
+let me = null, names = {}, matchId = null, amTop = false, unsubMatch = null, unsubPT = null, unsubPB = null;
+let state = null, paddleTop = W/2, paddleBottom = W/2, myPaddle = W/2;
+let host = false, lastShot = 0;
+
+// The same login used in the chat (session-only) carries over to this page automatically.
+onAuthStateChanged(auth, user => {
+  if(!user){
+    $("picker").innerHTML = '<p style="text-align:center;color:var(--muted)">Please log in to OurChat first, then open this game again.</p>';
+    return;
+  }
+  me = user;
+  loadOpponents();
+});
+
+async function loadOpponents(){
+  const snap = await getDocs(collection(db, "members"));
+  names = {};
+  snap.docs.forEach(d => { names[d.id] = d.data().name || "?"; });
+  const list = $("pickList"); list.textContent = "";
+  const others = Object.keys(names).filter(k => k !== me.uid);
+  if(!others.length){ $("pickEmpty").classList.remove("hidden"); return; }
+  others.forEach(uid => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt";
+    b.textContent = "Challenge " + names[uid];
+    b.addEventListener("click", () => startMatch(uid));
+    list.appendChild(b);
+  });
+}
+
+async function startMatch(otherUid){
+  const players = [me.uid, otherUid].sort();
+  matchId = players.join("_");
+  amTop = players[0] === me.uid; // the lexicographically-first player always defends the "top" baseline
+  host = amTop; // and is also the one whose device runs the shuttle physics
+  const ref = doc(db, "matches", matchId);
+  const snap = await getDocs(collection(db, "matches")); // cheap existence check avoided; just try create with merge
+  await setDoc(ref, {
+    players,
+    score: { [players[0]]: 0, [players[1]]: 0 },
+    serving: players[0],
+    shuttle: { x: W/2, y: H/2, vx: 0, vy: amTop ? 4.4 : -4.4 },
+    rallying: false,
+    winner: null,
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+  $("picker").classList.add("hidden");
+  $("waiting").classList.remove("hidden");
+  watchMatch();
+}
+
+function watchMatch(){
+  if(unsubMatch) unsubMatch();
+  unsubMatch = onSnapshot(doc(db, "matches", matchId), s => {
+    if(!s.exists()) return;
+    state = s.data();
+    if($("waiting").classList.contains("hidden") === false){
+      $("waiting").classList.add("hidden");
+      $("hud").classList.remove("hidden");
+      $("c").classList.remove("hidden");
+      $("hint").classList.remove("hidden");
+      $("nameTop").textContent = names[state.players[0]] || "?";
+      $("nameBottom").textContent = state.players[1] === me.uid ? "You" : (names[state.players[1]] || "?");
+      if(!amTop) $("nameBottom").textContent = "You";
+      $("nameTop").textContent = amTop ? (names[state.players[1]] || "?") : (names[state.players[0]] || "?");
+      requestAnimationFrame(renderLoop);
+      if(host) requestAnimationFrame(hostLoop);
+    }
+    const a = state.score[state.players[0]] || 0, b = state.score[state.players[1]] || 0;
+    $("score").textContent = (amTop ? b : a) + " - " + (amTop ? a : b);
+    if(state.winner && $("over").classList.contains("show") === false){
+      $("overTitle").textContent = (state.winner === me.uid ? "You win!" : (names[state.winner] || "They") + " win" + (state.winner === me.uid ? "" : "s") + "!");
+      $("over").classList.add("show");
+    }
+  });
+  if(unsubPT) unsubPT();
+  if(unsubPB) unsubPB();
+  unsubPT = onSnapshot(doc(db, "matches", matchId, "paddles", "top"), s => { if(s.exists()) paddleTop = s.data().x; });
+  unsubPB = onSnapshot(doc(db, "matches", matchId, "paddles", "bottom"), s => { if(s.exists()) paddleBottom = s.data().x; });
+}
+
+/* My own racket position: written frequently so the other player (and the host's
+   physics) can see it. State-space x is the same for both viewers; only the
+   on-screen y side differs. */
+let paddleWriteTimer = null;
+function writeMyPaddle(x){
+  myPaddle = Math.max(PADDLE_W/2, Math.min(W - PADDLE_W/2, x));
+  if(amTop) paddleTop = myPaddle; else paddleBottom = myPaddle;
+  clearTimeout(paddleWriteTimer);
+  paddleWriteTimer = setTimeout(() => {
+    setDoc(doc(db, "matches", matchId, "paddles", amTop ? "top" : "bottom"), { x: myPaddle }).catch(console.error);
+  }, 25);
+}
+function fromClientX(clientX){
+  const rect = cv.getBoundingClientRect();
+  const scale = W / rect.width;
+  return (clientX - rect.left) * scale;
+}
+cv.addEventListener("pointerdown", e => writeMyPaddle(fromClientX(e.clientX)));
+cv.addEventListener("pointermove", e => { if(e.buttons) writeMyPaddle(fromClientX(e.clientX)); });
+
+/* Host-authoritative shuttle physics: only the "top" player's device runs this,
+   the other device just displays what Firestore reports (simple, good enough
+   for a casual two-person match). */
+function hostStep(){
+  if(!state || state.winner) return;
+  const sh = { ...state.shuttle };
+  sh.x += sh.vx; sh.y += sh.vy;
+  if(sh.x < 10){ sh.x = 10; sh.vx *= -1; }
+  if(sh.x > W - 10){ sh.x = W - 10; sh.vx *= -1; }
+
+  const p0 = state.players[0], p1 = state.players[1];
+  let scored = null;
+  if(sh.y <= 26){
+    if(Math.abs(sh.x - paddleTop) < PADDLE_W/2 + 10){
+      sh.y = 26; sh.vy = Math.abs(sh.vy) * 1.03;
+      sh.vx = (sh.x - paddleTop) * 0.12;
+    } else if(sh.y < 0){ scored = p1; }
+  }
+  if(sh.y >= H - 26){
+    if(Math.abs(sh.x - paddleBottom) < PADDLE_W/2 + 10){
+      sh.y = H - 26; sh.vy = -Math.abs(sh.vy) * 1.03;
+      sh.vx = (sh.x - paddleBottom) * 0.12;
+    } else if(sh.y > H){ scored = p0; }
+  }
+
+  const upd = { shuttle: sh };
+  if(scored){
+    const score = { ...state.score };
+    score[scored] = (score[scored] || 0) + 1;
+    upd.score = score;
+    upd.serving = scored;
+    upd.shuttle = { x: W/2, y: H/2, vx: 0, vy: scored === p0 ? 4.4 : -4.4 };
+    if(score[scored] >= WIN_SCORE) upd.winner = scored;
+  }
+  state = { ...state, ...upd };
+  updateDoc(doc(db, "matches", matchId), upd).catch(console.error);
+}
+let hostTimer = 0;
+function hostLoop(){
+  if(!matchId) return;
+  const now = Date.now();
+  if(now - hostTimer > 40){ hostStep(); hostTimer = now; } // ~25 writes/sec, plenty smooth
+  requestAnimationFrame(hostLoop);
+}
+
+/* Non-host side just extrapolates between Firestore updates using the last
+   known velocity, so the shuttle doesn't look like it's teleporting. */
+let localShuttle = null;
+function renderLoop(){
+  if(!matchId || !state) return;
+  if(!host){
+    if(!localShuttle) localShuttle = { ...state.shuttle };
+    localShuttle.x += state.shuttle.vx * 0.5;
+    localShuttle.y += state.shuttle.vy * 0.5;
+    localShuttle.x += (state.shuttle.x - localShuttle.x) * 0.15;
+    localShuttle.y += (state.shuttle.y - localShuttle.y) * 0.15;
+  } else {
+    localShuttle = state.shuttle;
+  }
+  draw();
+  requestAnimationFrame(renderLoop);
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle = "rgba(255,255,255,.35)";
+  ctx.setLineDash([6,6]);
+  ctx.beginPath(); ctx.moveTo(0, NET_Y); ctx.lineTo(W, NET_Y); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // draw so that "me" is always at the bottom of my own screen
+  const topX = amTop ? myPaddle : paddleTop;
+  const bottomX = amTop ? paddleBottom : myPaddle;
+  ctx.fillStyle = "#ffd34d";
+  ctx.beginPath(); ctx.roundRect(topX - PADDLE_W/2, 14, PADDLE_W, 10, 5); ctx.fill();
+  ctx.fillStyle = "#ffc7da";
+  ctx.beginPath(); ctx.roundRect(bottomX - PADDLE_W/2, H - 24, PADDLE_W, 10, 5); ctx.fill();
+
+  if(localShuttle){
+    const sy = amTop ? H - localShuttle.y : localShuttle.y;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(localShuttle.x, sy, 6, 0, 7);
+    ctx.fill();
+  }
+}
+
+$("again").addEventListener("click", () => {
+  $("over").classList.remove("show");
+  location.reload();
+});
+</script>
+</body>
+</html>
