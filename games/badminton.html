@@ -13,13 +13,19 @@
   .hidden{display:none!important}
   #hud{display:flex;justify-content:space-between;width:100%;max-width:320px;font-size:14px;color:var(--muted)}
   #hud b{color:var(--ink)}
-  canvas{background:linear-gradient(180deg,#123524,#0c2418);border-radius:14px;border:1px solid var(--edge);max-width:100%;max-height:65vh;touch-action:none}
+  canvas{background:linear-gradient(180deg,#123524,#0c2418);border-radius:14px;border:1px solid var(--edge);max-width:100%;max-height:60vh;touch-action:none}
   #hint{font-size:12px;color:var(--muted);text-align:center}
   #picker{width:100%;max-width:320px;display:flex;flex-direction:column;gap:8px}
   #picker h2{font-family:serif;font-style:italic;color:#ffc7da;text-align:center;margin-bottom:6px}
   .opt{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);color:var(--ink);cursor:pointer;text-align:left}
   .opt:hover{background:rgba(255,255,255,.14)}
-  #waiting{text-align:center;color:var(--muted);font-size:14px}
+  #waiting{text-align:center;color:var(--muted);font-size:14px;max-width:280px}
+  #invite{width:100%;max-width:320px;padding:16px;border-radius:16px;background:var(--glass);border:1px solid var(--rose);text-align:center;display:flex;flex-direction:column;gap:10px}
+  #invite b{color:#ffc7da}
+  .row2{display:flex;gap:8px}
+  .row2 button{flex:1;padding:11px;border:0;border-radius:999px;font-weight:700;cursor:pointer}
+  #acceptBtn{background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff}
+  #declineBtn{background:var(--glass);border:1px solid var(--edge);color:var(--ink)}
   #over{position:fixed;inset:0;background:rgba(10,5,20,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:20px}
   #over.show{display:flex}
   #over h2{font-size:24px}
@@ -28,16 +34,23 @@
 </head>
 <body>
 <div id="wrap">
+  <div id="invite" class="hidden">
+    <div><b id="inviteName"></b> wants to play badminton!</div>
+    <div class="row2">
+      <button id="acceptBtn" type="button">Accept</button>
+      <button id="declineBtn" type="button">Decline</button>
+    </div>
+  </div>
   <div id="picker">
     <h2>Badminton</h2>
     <div id="pickList"></div>
     <div id="pickEmpty" class="hidden" style="color:var(--muted);text-align:center;font-size:13px">No one else to challenge yet.</div>
   </div>
-  <div id="waiting" class="hidden">Waiting for the other player to open this game…</div>
+  <div id="waiting" class="hidden">Waiting for the other player to accept…</div>
   <div id="hud" class="hidden">
     <span id="nameTop">—</span><b id="score">0 - 0</b><span id="nameBottom">You</span>
   </div>
-  <canvas id="c" width="300" height="460" class="hidden"></canvas>
+  <canvas id="c" width="300" height="440" class="hidden"></canvas>
   <div id="hint" class="hidden">Drag left/right along your side to move your racket</div>
 </div>
 <div id="over">
@@ -47,7 +60,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB0bpAm9BCnjFh1MsMi6vkKEDYI_IQWLEI",
@@ -67,9 +80,10 @@ const W = cv.width, H = cv.height;
 const WIN_SCORE = 5;
 const PADDLE_W = 56, NET_Y = H / 2;
 
-let me = null, names = {}, matchId = null, amTop = false, unsubMatch = null, unsubPT = null, unsubPB = null;
+let me = null, names = {}, matchId = null, amTop = false, host = false;
+let unsubMatch = null, unsubPT = null, unsubPB = null, unsubWait = null, unsubInvites = null;
 let state = null, paddleTop = W/2, paddleBottom = W/2, myPaddle = W/2;
-let host = false, lastShot = 0;
+let shownInviteId = null, loopsStarted = false;
 
 // The same login used in the chat (session-only) carries over to this page automatically.
 onAuthStateChanged(auth, user => {
@@ -79,6 +93,7 @@ onAuthStateChanged(auth, user => {
   }
   me = user;
   loadOpponents();
+  listenInvites();
 });
 
 async function loadOpponents(){
@@ -91,31 +106,114 @@ async function loadOpponents(){
   others.forEach(uid => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "opt";
-    b.textContent = "Challenge " + names[uid];
-    b.addEventListener("click", () => startMatch(uid));
+    b.textContent = "Challenge " + (names[uid] || "?");
+    b.addEventListener("click", () => challenge(uid));
     list.appendChild(b);
   });
 }
 
-async function startMatch(otherUid){
+/* Sending a challenge: create (or reuse) the shared match doc for this pair,
+   marked "invited" until the other person accepts. */
+async function challenge(otherUid){
   const players = [me.uid, otherUid].sort();
-  matchId = players.join("_");
-  amTop = players[0] === me.uid; // the lexicographically-first player always defends the "top" baseline
-  host = amTop; // and is also the one whose device runs the shuttle physics
-  const ref = doc(db, "matches", matchId);
-  const snap = await getDocs(collection(db, "matches")); // cheap existence check avoided; just try create with merge
+  const id = players.join("_");
+  const ref = doc(db, "matches", id);
+  const snap = await getDoc(ref);
+  if(snap.exists() && snap.data().status === "active" && !snap.data().winner){
+    enterGame(id, snap.data().players);
+    return;
+  }
   await setDoc(ref, {
     players,
+    status: "invited",
+    invitedBy: me.uid,
     score: { [players[0]]: 0, [players[1]]: 0 },
     serving: players[0],
-    shuttle: { x: W/2, y: H/2, vx: 0, vy: amTop ? 4.4 : -4.4 },
-    rallying: false,
+    shuttle: { x: W/2, y: H/2, vx: 0, vy: players[0] === me.uid ? 4.4 : -4.4 },
     winner: null,
-    updatedAt: serverTimestamp()
-  }, { merge: true });
+    createdAt: serverTimestamp()
+  });
+  showWaiting(id);
+}
+
+function showWaiting(id){
   $("picker").classList.add("hidden");
+  $("invite").classList.add("hidden");
+  $("waiting").textContent = "Waiting for the other player to accept…";
   $("waiting").classList.remove("hidden");
+  if(unsubWait) unsubWait();
+  unsubWait = onSnapshot(doc(db, "matches", id), s => {
+    if(!s.exists()){
+      unsubWait();
+      $("waiting").textContent = "They declined. Pick someone else to challenge.";
+      setTimeout(() => { $("waiting").classList.add("hidden"); $("picker").classList.remove("hidden"); }, 1800);
+      return;
+    }
+    const data = s.data();
+    if(data.status === "active"){ unsubWait(); enterGame(id, data.players); }
+  });
+}
+
+/* Listening for incoming challenges: anyone who invites me shows up here as a
+   banner with Accept/Decline, for as long as I'm not already in a match. */
+function listenInvites(){
+  if(unsubInvites) unsubInvites();
+  unsubInvites = onSnapshot(query(collection(db, "matches"), where("players", "array-contains", me.uid)), snap => {
+    let incoming = null;
+    snap.docs.forEach(d => {
+      const data = d.data();
+      if(data.winner) return;
+      if(data.status === "invited" && data.invitedBy !== me.uid) incoming = { id: d.id, data };
+      if(data.status === "active" && !matchId) enterGame(d.id, data.players);
+    });
+    if(incoming && !matchId){
+      shownInviteId = incoming.id;
+      const otherUid = incoming.data.players.find(p => p !== me.uid);
+      $("inviteName").textContent = names[otherUid] || "Someone";
+      $("picker").classList.add("hidden");
+      $("waiting").classList.add("hidden");
+      $("invite").classList.remove("hidden");
+    } else if(!matchId){
+      $("invite").classList.add("hidden");
+      $("picker").classList.remove("hidden");
+    }
+  });
+}
+$("acceptBtn").addEventListener("click", async () => {
+  const id = shownInviteId; if(!id) return;
+  const ref = doc(db, "matches", id);
+  const snap = await getDoc(ref);
+  if(!snap.exists()) return;
+  await updateDoc(ref, { status: "active" });
+  enterGame(id, snap.data().players);
+});
+$("declineBtn").addEventListener("click", async () => {
+  const id = shownInviteId; if(!id) return;
+  await deleteDoc(doc(db, "matches", id)).catch(console.error);
+  $("invite").classList.add("hidden");
+  $("picker").classList.remove("hidden");
+});
+
+function enterGame(id, players){
+  if(matchId) return;
+  matchId = id;
+  amTop = players[0] === me.uid;
+  host = amTop;
+  if(unsubWait) unsubWait();
+  $("picker").classList.add("hidden");
+  $("invite").classList.add("hidden");
+  $("waiting").classList.add("hidden");
+  $("hud").classList.remove("hidden");
+  $("c").classList.remove("hidden");
+  $("hint").classList.remove("hidden");
+  $("nameTop").textContent = amTop ? (names[players[1]] || "?") : (names[players[0]] || "?");
+  $("nameBottom").textContent = "You";
   watchMatch();
+  if(!loopsStarted){
+    loopsStarted = true;
+    requestAnimationFrame(renderLoop);
+    requestAnimationFrame(hostLoop);
+  }
 }
 
 function watchMatch(){
@@ -123,22 +221,10 @@ function watchMatch(){
   unsubMatch = onSnapshot(doc(db, "matches", matchId), s => {
     if(!s.exists()) return;
     state = s.data();
-    if($("waiting").classList.contains("hidden") === false){
-      $("waiting").classList.add("hidden");
-      $("hud").classList.remove("hidden");
-      $("c").classList.remove("hidden");
-      $("hint").classList.remove("hidden");
-      $("nameTop").textContent = names[state.players[0]] || "?";
-      $("nameBottom").textContent = state.players[1] === me.uid ? "You" : (names[state.players[1]] || "?");
-      if(!amTop) $("nameBottom").textContent = "You";
-      $("nameTop").textContent = amTop ? (names[state.players[1]] || "?") : (names[state.players[0]] || "?");
-      requestAnimationFrame(renderLoop);
-      if(host) requestAnimationFrame(hostLoop);
-    }
     const a = state.score[state.players[0]] || 0, b = state.score[state.players[1]] || 0;
     $("score").textContent = (amTop ? b : a) + " - " + (amTop ? a : b);
-    if(state.winner && $("over").classList.contains("show") === false){
-      $("overTitle").textContent = (state.winner === me.uid ? "You win!" : (names[state.winner] || "They") + " win" + (state.winner === me.uid ? "" : "s") + "!");
+    if(state.winner && !$("over").classList.contains("show")){
+      $("overTitle").textContent = state.winner === me.uid ? "You win!" : (names[state.winner] || "They") + " win" + (state.winner === me.uid ? "" : "s") + "!";
       $("over").classList.add("show");
     }
   });
@@ -157,7 +243,7 @@ function writeMyPaddle(x){
   if(amTop) paddleTop = myPaddle; else paddleBottom = myPaddle;
   clearTimeout(paddleWriteTimer);
   paddleWriteTimer = setTimeout(() => {
-    setDoc(doc(db, "matches", matchId, "paddles", amTop ? "top" : "bottom"), { x: myPaddle }).catch(console.error);
+    if(matchId) setDoc(doc(db, "matches", matchId, "paddles", amTop ? "top" : "bottom"), { x: myPaddle }).catch(console.error);
   }, 25);
 }
 function fromClientX(clientX){
@@ -207,9 +293,10 @@ function hostStep(){
 }
 let hostTimer = 0;
 function hostLoop(){
-  if(!matchId) return;
-  const now = Date.now();
-  if(now - hostTimer > 40){ hostStep(); hostTimer = now; } // ~25 writes/sec, plenty smooth
+  if(matchId && host){
+    const now = Date.now();
+    if(now - hostTimer > 40){ hostStep(); hostTimer = now; } // ~25 writes/sec, plenty smooth
+  }
   requestAnimationFrame(hostLoop);
 }
 
@@ -217,17 +304,18 @@ function hostLoop(){
    known velocity, so the shuttle doesn't look like it's teleporting. */
 let localShuttle = null;
 function renderLoop(){
-  if(!matchId || !state) return;
-  if(!host){
-    if(!localShuttle) localShuttle = { ...state.shuttle };
-    localShuttle.x += state.shuttle.vx * 0.5;
-    localShuttle.y += state.shuttle.vy * 0.5;
-    localShuttle.x += (state.shuttle.x - localShuttle.x) * 0.15;
-    localShuttle.y += (state.shuttle.y - localShuttle.y) * 0.15;
-  } else {
-    localShuttle = state.shuttle;
+  if(matchId && state){
+    if(!host){
+      if(!localShuttle) localShuttle = { ...state.shuttle };
+      localShuttle.x += state.shuttle.vx * 0.5;
+      localShuttle.y += state.shuttle.vy * 0.5;
+      localShuttle.x += (state.shuttle.x - localShuttle.x) * 0.15;
+      localShuttle.y += (state.shuttle.y - localShuttle.y) * 0.15;
+    } else {
+      localShuttle = state.shuttle;
+    }
+    draw();
   }
-  draw();
   requestAnimationFrame(renderLoop);
 }
 function draw(){
