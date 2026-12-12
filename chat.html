@@ -221,6 +221,7 @@ button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
     <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
     <button class="btn" id="loginBtn">Log in</button>
     <div id="err" role="alert"></div>
+    <button id="backToGames" type="button" style="background:none;border:0;color:var(--muted);font-size:13px;margin-top:4px;text-decoration:underline;cursor:pointer">← Back to games</button>
   </div>
 </section>
 
@@ -409,6 +410,11 @@ $("loginBtn").addEventListener("click", async () => {
   catch(e){ showError(e); }
 });
 $("pass").addEventListener("keydown", e => { if(e.key === "Enter") $("loginBtn").click(); });
+$("backToGames").addEventListener("click", () => {
+  pendingTab = null;
+  $("login").classList.add("hidden");
+  showGuestHome();
+});
 
 /* header menu */
 $("more").addEventListener("click", e => { e.stopPropagation(); $("menu").classList.toggle("hidden"); });
@@ -431,22 +437,41 @@ $("clearBtn").addEventListener("click", async () => {
   catch(err){ alert("Could not clear the chat. Check your internet and the Firestore rules."); console.error(err); }
 });
 
+// Games are open to anyone; only the Chat tab needs a login. This is the
+// "browsing as a guest" look: Games tab, no account menu yet.
+let pendingTab = null;
+function showGuestHome(){
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("app").classList.add("home");
+  $("more").classList.add("hidden");
+  $("title").textContent = "OurChat";
+  $("sub").textContent = "Just we";
+  $("av").style.backgroundImage = 'url("icon-192.png")';
+  $("av").textContent = "";
+  setTab("games");
+}
+showGuestHome();
+
 onAuthStateChanged(auth, user => {
   if(user){
     $("login").classList.add("hidden");
     $("app").classList.remove("hidden");
     $("app").classList.add("home");
+    $("more").classList.remove("hidden");
     paintHeader(user);
     // the admin is always a member, so make sure their own record exists before listening
     (user.uid === ADMIN
       ? getDoc(doc(db, "members", user.uid)).then(d => d.exists() ? null : setDoc(doc(db, "members", user.uid), { name:"Eren" })).catch(console.error)
-      : Promise.resolve()).then(() => listen(user));
+      : Promise.resolve()).then(() => {
+        listen(user);
+        setTab(pendingTab || "chat");
+        pendingTab = null;
+      });
   } else {
     stopListening();
     clearComposer();
-    $("app").classList.add("hidden");
-    $("login").classList.remove("hidden");
-    $("pass").value = "";
+    showGuestHome();
   }
 });
 
@@ -1213,8 +1238,13 @@ function setTab(which){
   $("tabChat").classList.toggle("on", which === "chat");
 }
 $("tabGames").addEventListener("click", () => setTab("games"));
-$("tabChat").addEventListener("click", () => setTab("chat"));
-setTab("games");
+$("tabChat").addEventListener("click", () => {
+  if(auth.currentUser){ setTab("chat"); return; }
+  pendingTab = "chat";
+  $("err").textContent = "";
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+});
 
 $("list").addEventListener("click", e => {
   if(e.target === $("list")){ selId = null; document.querySelectorAll(".row.sel").forEach(r => r.classList.remove("sel")); }
