@@ -5,33 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Badminton</title>
 <style>
-  :root{ --ink:#f6edfb; --muted:#b5a2c9; --rose:#f2799f; --rose2:#d4568f; --glass:rgba(255,255,255,.08); --edge:rgba(255,255,255,.14); }
+  :root{ --ink:#2b2233; --muted:#8a7d9b; --rose:#f2799f; --rose2:#d4568f; --glass:rgba(255,255,255,.65); --edge:rgba(0,0,0,.12); }
   *{box-sizing:border-box;margin:0}
-  html,body{height:100%;background:#0b0614;color:var(--ink);font-family:system-ui,sans-serif;overflow:hidden;
+  html,body{height:100%;font-family:system-ui,sans-serif;overflow:hidden;
     -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
-  #wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+  body{
+    color:var(--ink);
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.35) 0 2px, transparent 2px 28px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 2px, transparent 2px 28px),
+      #f7c9d6;
+  }
+  #wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
   .hidden{display:none!important}
-  #hud{display:flex;justify-content:space-between;width:100%;max-width:320px;font-size:14px;color:var(--muted)}
-  #hud b{color:var(--ink)}
-  canvas{background:linear-gradient(180deg,#123524,#0c2418);border-radius:14px;border:1px solid var(--edge);max-width:100%;max-height:60vh;touch-action:none}
-  #hint{font-size:12px;color:var(--muted);text-align:center}
+
+  #scoreHeader{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#7a4a56;display:flex;align-items:center;gap:10px}
+  #scoreHeader b{font-size:26px;letter-spacing:0;color:#5c2f3a}
+
+  #courtCard{padding:10px;border-radius:26px;background:#f2799f;box-shadow:0 10px 0 rgba(0,0,0,.08)}
+  canvas{display:block;background:linear-gradient(180deg,#2a1745,#150d24);border-radius:18px;max-width:78vw;max-height:56vh;touch-action:none}
+
+  #footerText{font-size:12px;letter-spacing:.08em;color:#7a4a56}
+
+  #hint{font-size:12px;color:#8a5d66;text-align:center}
   #picker{width:100%;max-width:320px;display:flex;flex-direction:column;gap:8px}
-  #picker h2{font-family:serif;font-style:italic;color:#ffc7da;text-align:center;margin-bottom:6px}
-  .opt{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);color:var(--ink);cursor:pointer;text-align:left}
-  .opt:hover{background:rgba(255,255,255,.14)}
-  #waiting{text-align:center;color:var(--muted);font-size:14px;max-width:280px}
-  #invite{position:fixed;inset:0;z-index:30;background:rgba(5,2,10,.82);display:flex;align-items:center;justify-content:center;padding:20px}
-  #invite .card{width:100%;max-width:300px;padding:22px 18px;border-radius:20px;background:#1e1232;border:1px solid var(--rose);text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
-  #invite .card>div{font-size:15px}
-  #invite b{color:#ffc7da;font-size:18px}
+  #picker h2{font-family:serif;font-style:italic;color:#5c2f3a;text-align:center;margin-bottom:6px;font-size:26px}
+  .opt{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);color:var(--ink);cursor:pointer;text-align:left;font-weight:600}
+  .opt:hover{background:#fff}
+  #waiting{text-align:center;color:#7a4a56;font-size:14px;max-width:280px}
+  #invite{position:fixed;inset:0;z-index:30;background:rgba(40,10,20,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+  #invite .card{width:100%;max-width:300px;padding:22px 18px;border-radius:20px;background:#fff;border:2px solid var(--rose);text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  #invite .card>div{font-size:15px;color:var(--ink)}
+  #invite b{color:#d4568f;font-size:18px}
   .row2{display:flex;gap:8px}
   .row2 button{flex:1;padding:11px;border:0;border-radius:999px;font-weight:700;cursor:pointer}
   #acceptBtn{background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff}
-  #declineBtn{background:var(--glass);border:1px solid var(--edge);color:var(--ink)}
-  #over{position:fixed;inset:0;background:rgba(10,5,20,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:20px}
+  #declineBtn{background:#f0e6ea;color:var(--ink)}
+  #over{position:fixed;inset:0;background:rgba(40,10,20,.55);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:20px}
   #over.show{display:flex}
-  #over h2{font-size:24px}
+  #over h2{font-size:24px;color:#fff}
   #again{padding:12px 26px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff;font-weight:700;font-size:15px}
+  #pickerErr{color:#b3304a;text-align:center;font-size:13px}
 </style>
 </head>
 <body>
@@ -48,14 +62,14 @@
   <div id="picker">
     <h2>Badminton</h2>
     <div id="pickList"></div>
-    <div id="pickEmpty" class="hidden" style="color:var(--muted);text-align:center;font-size:13px">No one else to challenge yet.</div>
-    <div id="pickerErr" class="hidden" style="color:#ffb3c1;text-align:center;font-size:13px"></div>
+    <div id="pickEmpty" class="hidden" style="color:#8a5d66;text-align:center;font-size:13px">No one else to challenge yet.</div>
+    <div id="pickerErr" class="hidden"></div>
   </div>
-  <div id="waiting" class="hidden"><b style="display:block;color:#ffc7da;font-size:16px;margin-bottom:6px">Challenge sent!</b><span id="waitSub">Waiting for them to accept…</span></div>
-  <div id="hud" class="hidden">
-    <span id="nameTop">—</span><b id="score">0 - 0</b><span id="nameBottom">You</span>
-  </div>
-  <canvas id="c" width="300" height="440" class="hidden"></canvas>
+  <div id="waiting" class="hidden"><b style="display:block;color:#5c2f3a;font-size:16px;margin-bottom:6px">Challenge sent!</b><span id="waitSub">Waiting for them to accept…</span></div>
+
+  <div id="scoreHeader" class="hidden">you <b id="score">0 : 0</b> <span id="nameTop">—</span></div>
+  <div id="courtCard" class="hidden"><canvas id="c" width="300" height="400"></canvas></div>
+  <div id="footerText" class="hidden">First to 3 points</div>
   <div id="hint" class="hidden">Drag left/right along your side to move your racket</div>
 </div>
 <div id="over">
@@ -82,8 +96,9 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const cv = $("c"), ctx = cv.getContext("2d");
 const W = cv.width, H = cv.height;
-const WIN_SCORE = 5;
+const WIN_SCORE = 3;
 const PADDLE_W = 56, NET_Y = H / 2;
+const TOP_LINE = 30, BOT_LINE = H - 30;
 
 let me = null, names = {}, matchId = null, amTop = false, host = false;
 let unsubMatch = null, unsubPT = null, unsubPB = null, unsubWait = null, unsubInvites = null;
@@ -91,10 +106,9 @@ let state = null, paddleTop = W/2, paddleBottom = W/2, myPaddle = W/2;
 let shownInviteId = null, loopsStarted = false;
 let heartbeatTimer = null, watchdogTimer = null, declaredWin = false;
 
-// The same login used in the chat (session-only) carries over to this page automatically.
 onAuthStateChanged(auth, user => {
   if(!user){
-    $("picker").innerHTML = '<p style="text-align:center;color:var(--muted)">Please log in to OurChat first, then open this game again.</p>';
+    $("picker").innerHTML = '<p style="text-align:center;color:#7a4a56">Please log in to OurChat first, then open this game again.</p>';
     return;
   }
   me = user;
@@ -118,8 +132,6 @@ async function loadOpponents(){
   });
 }
 
-/* Sending a challenge: create (or reuse) the shared match doc for this pair,
-   marked "invited" until the other person accepts. */
 async function challenge(otherUid){
   const players = [me.uid, otherUid].sort();
   const id = players.join("_");
@@ -136,7 +148,7 @@ async function challenge(otherUid){
       invitedBy: me.uid,
       score: { [players[0]]: 0, [players[1]]: 0 },
       serving: players[0],
-      shuttle: { x: W/2, y: H/2, vx: 0, vy: players[0] === me.uid ? 4.4 : -4.4 },
+      shuttle: { x: W/2, y: H/2, vx: 0, vy: players[0] === me.uid ? 5.6 : -5.6 },
       winner: null,
       createdAt: serverTimestamp()
     });
@@ -171,8 +183,6 @@ function showWaiting(id){
   });
 }
 
-/* Listening for incoming challenges: anyone who invites me shows up here as a
-   banner with Accept/Decline, for as long as I'm not already in a match. */
 function listenInvites(){
   if(unsubInvites) unsubInvites();
   unsubInvites = onSnapshot(query(collection(db, "matches"), where("players", "array-contains", me.uid)), snap => {
@@ -227,11 +237,12 @@ function enterGame(id, players){
   $("picker").classList.add("hidden");
   $("invite").classList.add("hidden");
   $("waiting").classList.add("hidden");
-  $("hud").classList.remove("hidden");
-  $("c").classList.remove("hidden");
+  $("scoreHeader").classList.remove("hidden");
+  $("courtCard").classList.remove("hidden");
+  $("footerText").classList.remove("hidden");
   $("hint").classList.remove("hidden");
   $("nameTop").textContent = amTop ? (names[players[1]] || "?") : (names[players[0]] || "?");
-  $("nameBottom").textContent = "You";
+  $("footerText").textContent = "First to " + WIN_SCORE + " points";
   watchMatch();
   startHeartbeat();
   if(!loopsStarted){
@@ -241,9 +252,6 @@ function enterGame(id, players){
   }
 }
 
-/* Each player pings "I'm still here" every 3 seconds. If the other player's
-   ping goes quiet for 8 seconds (closed the app, lost connection, etc.) the
-   one still present is declared the winner. */
 function startHeartbeat(){
   clearInterval(heartbeatTimer);
   clearInterval(watchdogTimer);
@@ -258,7 +266,7 @@ function startHeartbeat(){
     if(!state || state.winner || declaredWin) return;
     const otherUid = state.players.find(p => p !== me.uid);
     const hb = state["hb_" + otherUid];
-    if(!hb) return; // give the other player a moment to send their first ping
+    if(!hb) return;
     const ageMs = Date.now() - hb.toMillis();
     if(ageMs > 8000){
       declaredWin = true;
@@ -276,9 +284,13 @@ function watchMatch(){
   if(unsubMatch) unsubMatch();
   unsubMatch = onSnapshot(doc(db, "matches", matchId), s => {
     if(!s.exists()) return;
-    state = s.data({ serverTimestamps: "estimate" });
+    const fresh = s.data({ serverTimestamps: "estimate" });
+    // the host already advances `state` locally every frame; don't let a
+    // slightly-stale echo of our own write snap the shuttle backwards
+    if(host && state) fresh.shuttle = state.shuttle;
+    state = fresh;
     const a = state.score[state.players[0]] || 0, b = state.score[state.players[1]] || 0;
-    $("score").textContent = (amTop ? b : a) + " - " + (amTop ? a : b);
+    $("score").textContent = (amTop ? b : a) + " : " + (amTop ? a : b);
     if(state.winner && !$("over").classList.contains("show")){
       stopHeartbeat();
       $("overTitle").textContent = state.winner === me.uid ? "You win!" : (names[state.winner] || "They") + " win" + (state.winner === me.uid ? "" : "s") + "!";
@@ -291,9 +303,6 @@ function watchMatch(){
   unsubPB = onSnapshot(doc(db, "matches", matchId, "paddles", "bottom"), s => { if(s.exists()) paddleBottom = s.data().x; });
 }
 
-/* My own racket position: written frequently so the other player (and the host's
-   physics) can see it. State-space x is the same for both viewers; only the
-   on-screen y side differs. */
 let paddleWriteTimer = null;
 function writeMyPaddle(x){
   myPaddle = Math.max(PADDLE_W/2, Math.min(W - PADDLE_W/2, x));
@@ -311,63 +320,73 @@ function fromClientX(clientX){
 cv.addEventListener("pointerdown", e => writeMyPaddle(fromClientX(e.clientX)));
 cv.addEventListener("pointermove", e => { if(e.buttons) writeMyPaddle(fromClientX(e.clientX)); });
 
-/* Host-authoritative shuttle physics: only the "top" player's device runs this,
-   the other device just displays what Firestore reports (simple, good enough
-   for a casual two-person match). */
+/* Host-authoritative physics, run every animation frame (not throttled) so a
+   fast shuttle can't skip past a paddle in one step (the classic "tunnelling"
+   bug). Writes to Firestore are throttled separately, further down. */
 function hostStep(){
   if(!state || state.winner) return;
-  const sh = { ...state.shuttle };
+  const sh = state.shuttle;
+  const prevY = sh.y;
   sh.x += sh.vx; sh.y += sh.vy;
   if(sh.x < 10){ sh.x = 10; sh.vx *= -1; }
   if(sh.x > W - 10){ sh.x = W - 10; sh.vx *= -1; }
 
   const p0 = state.players[0], p1 = state.players[1];
   let scored = null;
-  if(sh.y <= 26){
-    if(Math.abs(sh.x - paddleTop) < PADDLE_W/2 + 10){
-      sh.y = 26; sh.vy = Math.abs(sh.vy) * 1.03;
-      sh.vx = (sh.x - paddleTop) * 0.12;
-    } else if(sh.y < 0){ scored = p1; }
-  }
-  if(sh.y >= H - 26){
-    if(Math.abs(sh.x - paddleBottom) < PADDLE_W/2 + 10){
-      sh.y = H - 26; sh.vy = -Math.abs(sh.vy) * 1.03;
-      sh.vx = (sh.x - paddleBottom) * 0.12;
-    } else if(sh.y > H){ scored = p0; }
-  }
 
-  const upd = { shuttle: sh };
+  // "crossed the line since last frame" check, not just "is currently past it" —
+  // this is what stops a fast shuttle from passing clean through the racket.
+  const crossedTop = prevY > TOP_LINE && sh.y <= TOP_LINE;
+  const crossedBottom = prevY < BOT_LINE && sh.y >= BOT_LINE;
+
+  if(crossedTop){
+    if(Math.abs(sh.x - paddleTop) < PADDLE_W/2 + 12){
+      sh.y = TOP_LINE; sh.vy = Math.abs(sh.vy) * 1.04;
+      sh.vx = (sh.x - paddleTop) * 0.12;
+    } else { scored = p1; }
+  } else if(sh.y < 0){ scored = scored || p1; }
+
+  if(crossedBottom){
+    if(Math.abs(sh.x - paddleBottom) < PADDLE_W/2 + 12){
+      sh.y = BOT_LINE; sh.vy = -Math.abs(sh.vy) * 1.04;
+      sh.vx = (sh.x - paddleBottom) * 0.12;
+    } else { scored = scored || p0; }
+  } else if(sh.y > H){ scored = scored || p0; }
+
   if(scored){
     const score = { ...state.score };
     score[scored] = (score[scored] || 0) + 1;
-    upd.score = score;
-    upd.serving = scored;
-    upd.shuttle = { x: W/2, y: H/2, vx: 0, vy: scored === p0 ? 4.4 : -4.4 };
-    if(score[scored] >= WIN_SCORE) upd.winner = scored;
+    state.score = score;
+    state.serving = scored;
+    const speed = Math.min(9, 5.6);
+    state.shuttle = { x: W/2, y: H/2, vx: 0, vy: scored === p0 ? speed : -speed };
+    if(score[scored] >= WIN_SCORE) state.winner = scored;
   }
-  state = { ...state, ...upd };
-  updateDoc(doc(db, "matches", matchId), upd).catch(console.error);
 }
-let hostTimer = 0;
+let writeTimer = 0;
 function hostLoop(){
-  if(matchId && host){
+  if(matchId && host && state){
+    hostStep();
     const now = Date.now();
-    if(now - hostTimer > 40){ hostStep(); hostTimer = now; } // ~25 writes/sec, plenty smooth
+    if(now - writeTimer > 60){
+      writeTimer = now;
+      const upd = { shuttle: state.shuttle, score: state.score, serving: state.serving };
+      if(state.winner) upd.winner = state.winner;
+      updateDoc(doc(db, "matches", matchId), upd).catch(console.error);
+    }
   }
   requestAnimationFrame(hostLoop);
 }
 
-/* Non-host side just extrapolates between Firestore updates using the last
-   known velocity, so the shuttle doesn't look like it's teleporting. */
 let localShuttle = null;
 function renderLoop(){
   if(matchId && state){
     if(!host){
       if(!localShuttle) localShuttle = { ...state.shuttle };
-      localShuttle.x += state.shuttle.vx * 0.5;
-      localShuttle.y += state.shuttle.vy * 0.5;
-      localShuttle.x += (state.shuttle.x - localShuttle.x) * 0.15;
-      localShuttle.y += (state.shuttle.y - localShuttle.y) * 0.15;
+      localShuttle.x += state.shuttle.vx;
+      localShuttle.y += state.shuttle.vy;
+      localShuttle.x += (state.shuttle.x - localShuttle.x) * 0.3;
+      localShuttle.y += (state.shuttle.y - localShuttle.y) * 0.3;
     } else {
       localShuttle = state.shuttle;
     }
@@ -375,27 +394,55 @@ function renderLoop(){
   }
   requestAnimationFrame(renderLoop);
 }
+
+function drawPlayer(x, y, facingDown, hex){
+  // a small blocky "pixel" figure holding a racket — not a real sprite image,
+  // just a simple stand-in with the same silhouette idea as the reference art
+  ctx.save();
+  ctx.translate(x, y);
+  if(!facingDown) ctx.scale(1, -1);
+  ctx.fillStyle = "#2a1745";
+  ctx.fillRect(-11, -4, 22, 20); // body
+  ctx.fillStyle = hex;
+  ctx.beginPath(); ctx.arc(0, -14, 11, 0, 7); ctx.fill(); // head
+  ctx.strokeStyle = "#e8dfe8"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(12, 2); ctx.lineTo(20, -10); ctx.stroke(); // racket handle
+  ctx.strokeStyle = "#ffc7da";
+  ctx.beginPath(); ctx.arc(22, -16, 8, 0, 7); ctx.stroke(); // racket head
+  ctx.restore();
+}
+
 function draw(){
   ctx.clearRect(0,0,W,H);
-  ctx.strokeStyle = "rgba(255,255,255,.35)";
-  ctx.setLineDash([6,6]);
-  ctx.beginPath(); ctx.moveTo(0, NET_Y); ctx.lineTo(W, NET_Y); ctx.stroke();
+  // court lines
+  ctx.strokeStyle = "rgba(255,255,255,.55)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(14, 14, W - 28, H - 28);
+  ctx.beginPath(); ctx.moveTo(W/2, 14); ctx.lineTo(W/2, TOP_LINE + 30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W/2, H - 14); ctx.lineTo(W/2, BOT_LINE - 30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(14, TOP_LINE + 30); ctx.lineTo(W - 14, TOP_LINE + 30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(14, BOT_LINE - 30); ctx.lineTo(W - 14, BOT_LINE - 30); ctx.stroke();
+  // net
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([5,5]);
+  ctx.beginPath(); ctx.moveTo(14, NET_Y); ctx.lineTo(W - 14, NET_Y); ctx.stroke();
   ctx.setLineDash([]);
 
-  // draw so that "me" is always at the bottom of my own screen
   const topX = amTop ? myPaddle : paddleTop;
   const bottomX = amTop ? paddleBottom : myPaddle;
-  ctx.fillStyle = "#ffd34d";
-  ctx.beginPath(); ctx.roundRect(topX - PADDLE_W/2, 14, PADDLE_W, 10, 5); ctx.fill();
-  ctx.fillStyle = "#ffc7da";
-  ctx.beginPath(); ctx.roundRect(bottomX - PADDLE_W/2, H - 24, PADDLE_W, 10, 5); ctx.fill();
+  drawPlayer(topX, 38, false, "#f2d9b8");
+  drawPlayer(bottomX, H - 38, true, "#dbeeff");
 
   if(localShuttle){
     const sy = amTop ? H - localShuttle.y : localShuttle.y;
     ctx.fillStyle = "#fff";
     ctx.beginPath();
-    ctx.arc(localShuttle.x, sy, 6, 0, 7);
-    ctx.fill();
+    ctx.moveTo(localShuttle.x, sy - 7);
+    ctx.lineTo(localShuttle.x - 5, sy + 4);
+    ctx.lineTo(localShuttle.x + 5, sy + 4);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(localShuttle.x, sy + 5, 3, 0, 7); ctx.fillStyle = "#ffc7da"; ctx.fill();
   }
 }
 
