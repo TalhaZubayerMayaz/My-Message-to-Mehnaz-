@@ -20,8 +20,10 @@
   .opt{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);color:var(--ink);cursor:pointer;text-align:left}
   .opt:hover{background:rgba(255,255,255,.14)}
   #waiting{text-align:center;color:var(--muted);font-size:14px;max-width:280px}
-  #invite{width:100%;max-width:320px;padding:16px;border-radius:16px;background:var(--glass);border:1px solid var(--rose);text-align:center;display:flex;flex-direction:column;gap:10px}
-  #invite b{color:#ffc7da}
+  #invite{position:fixed;inset:0;z-index:30;background:rgba(5,2,10,.82);display:flex;align-items:center;justify-content:center;padding:20px}
+  #invite .card{width:100%;max-width:300px;padding:22px 18px;border-radius:20px;background:#1e1232;border:1px solid var(--rose);text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  #invite .card>div{font-size:15px}
+  #invite b{color:#ffc7da;font-size:18px}
   .row2{display:flex;gap:8px}
   .row2 button{flex:1;padding:11px;border:0;border-radius:999px;font-weight:700;cursor:pointer}
   #acceptBtn{background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff}
@@ -35,18 +37,21 @@
 <body>
 <div id="wrap">
   <div id="invite" class="hidden">
-    <div><b id="inviteName"></b> wants to play badminton!</div>
-    <div class="row2">
-      <button id="acceptBtn" type="button">Accept</button>
-      <button id="declineBtn" type="button">Decline</button>
+    <div class="card">
+      <div><b id="inviteName"></b><br>wants to play badminton!</div>
+      <div class="row2">
+        <button id="acceptBtn" type="button">Accept</button>
+        <button id="declineBtn" type="button">Decline</button>
+      </div>
     </div>
   </div>
   <div id="picker">
     <h2>Badminton</h2>
     <div id="pickList"></div>
     <div id="pickEmpty" class="hidden" style="color:var(--muted);text-align:center;font-size:13px">No one else to challenge yet.</div>
+    <div id="pickerErr" class="hidden" style="color:#ffb3c1;text-align:center;font-size:13px"></div>
   </div>
-  <div id="waiting" class="hidden">Waiting for the other player to accept…</div>
+  <div id="waiting" class="hidden"><b style="display:block;color:#ffc7da;font-size:16px;margin-bottom:6px">Challenge sent!</b><span id="waitSub">Waiting for them to accept…</span></div>
   <div id="hud" class="hidden">
     <span id="nameTop">—</span><b id="score">0 - 0</b><span id="nameBottom">You</span>
   </div>
@@ -84,6 +89,7 @@ let me = null, names = {}, matchId = null, amTop = false, host = false;
 let unsubMatch = null, unsubPT = null, unsubPB = null, unsubWait = null, unsubInvites = null;
 let state = null, paddleTop = W/2, paddleBottom = W/2, myPaddle = W/2;
 let shownInviteId = null, loopsStarted = false;
+let heartbeatTimer = null, watchdogTimer = null, declaredWin = false;
 
 // The same login used in the chat (session-only) carries over to this page automatically.
 onAuthStateChanged(auth, user => {
@@ -123,34 +129,45 @@ async function challenge(otherUid){
     enterGame(id, snap.data().players);
     return;
   }
-  await setDoc(ref, {
-    players,
-    status: "invited",
-    invitedBy: me.uid,
-    score: { [players[0]]: 0, [players[1]]: 0 },
-    serving: players[0],
-    shuttle: { x: W/2, y: H/2, vx: 0, vy: players[0] === me.uid ? 4.4 : -4.4 },
-    winner: null,
-    createdAt: serverTimestamp()
-  });
+  try {
+    await setDoc(ref, {
+      players,
+      status: "invited",
+      invitedBy: me.uid,
+      score: { [players[0]]: 0, [players[1]]: 0 },
+      serving: players[0],
+      shuttle: { x: W/2, y: H/2, vx: 0, vy: players[0] === me.uid ? 4.4 : -4.4 },
+      winner: null,
+      createdAt: serverTimestamp()
+    });
+  } catch(err){
+    console.error(err);
+    $("pickerErr").textContent = "Could not send the challenge. Check your internet and the Firestore rules.";
+    $("pickerErr").classList.remove("hidden");
+    return;
+  }
   showWaiting(id);
 }
 
 function showWaiting(id){
   $("picker").classList.add("hidden");
   $("invite").classList.add("hidden");
-  $("waiting").textContent = "Waiting for the other player to accept…";
+  $("waitSub").textContent = "Waiting for them to accept…";
   $("waiting").classList.remove("hidden");
   if(unsubWait) unsubWait();
   unsubWait = onSnapshot(doc(db, "matches", id), s => {
     if(!s.exists()){
       unsubWait();
-      $("waiting").textContent = "They declined. Pick someone else to challenge.";
+      $("waitSub").textContent = "They declined. Pick someone else to challenge.";
       setTimeout(() => { $("waiting").classList.add("hidden"); $("picker").classList.remove("hidden"); }, 1800);
       return;
     }
     const data = s.data();
     if(data.status === "active"){ unsubWait(); enterGame(id, data.players); }
+  }, err => {
+    console.error(err);
+    unsubWait();
+    $("waitSub").textContent = "Could not reach the challenge. Check your internet.";
   });
 }
 
@@ -159,6 +176,7 @@ function showWaiting(id){
 function listenInvites(){
   if(unsubInvites) unsubInvites();
   unsubInvites = onSnapshot(query(collection(db, "matches"), where("players", "array-contains", me.uid)), snap => {
+    $("pickerErr").classList.add("hidden");
     let incoming = null;
     snap.docs.forEach(d => {
       const data = d.data();
@@ -177,6 +195,12 @@ function listenInvites(){
       $("invite").classList.add("hidden");
       $("picker").classList.remove("hidden");
     }
+  }, err => {
+    console.error(err);
+    $("picker").classList.remove("hidden");
+    $("invite").classList.add("hidden");
+    $("pickerErr").textContent = "Can't check for challenges. Check your internet and the Firestore rules.";
+    $("pickerErr").classList.remove("hidden");
   });
 }
 $("acceptBtn").addEventListener("click", async () => {
@@ -209,6 +233,7 @@ function enterGame(id, players){
   $("nameTop").textContent = amTop ? (names[players[1]] || "?") : (names[players[0]] || "?");
   $("nameBottom").textContent = "You";
   watchMatch();
+  startHeartbeat();
   if(!loopsStarted){
     loopsStarted = true;
     requestAnimationFrame(renderLoop);
@@ -216,14 +241,46 @@ function enterGame(id, players){
   }
 }
 
+/* Each player pings "I'm still here" every 3 seconds. If the other player's
+   ping goes quiet for 8 seconds (closed the app, lost connection, etc.) the
+   one still present is declared the winner. */
+function startHeartbeat(){
+  clearInterval(heartbeatTimer);
+  clearInterval(watchdogTimer);
+  declaredWin = false;
+  const ping = () => {
+    if(!matchId) return;
+    updateDoc(doc(db, "matches", matchId), { ["hb_" + me.uid]: serverTimestamp() }).catch(() => {});
+  };
+  ping();
+  heartbeatTimer = setInterval(ping, 3000);
+  watchdogTimer = setInterval(() => {
+    if(!state || state.winner || declaredWin) return;
+    const otherUid = state.players.find(p => p !== me.uid);
+    const hb = state["hb_" + otherUid];
+    if(!hb) return; // give the other player a moment to send their first ping
+    const ageMs = Date.now() - hb.toMillis();
+    if(ageMs > 8000){
+      declaredWin = true;
+      updateDoc(doc(db, "matches", matchId), { winner: me.uid }).catch(console.error);
+    }
+  }, 2000);
+}
+function stopHeartbeat(){
+  clearInterval(heartbeatTimer); heartbeatTimer = null;
+  clearInterval(watchdogTimer); watchdogTimer = null;
+}
+window.addEventListener("pagehide", stopHeartbeat);
+
 function watchMatch(){
   if(unsubMatch) unsubMatch();
   unsubMatch = onSnapshot(doc(db, "matches", matchId), s => {
     if(!s.exists()) return;
-    state = s.data();
+    state = s.data({ serverTimestamps: "estimate" });
     const a = state.score[state.players[0]] || 0, b = state.score[state.players[1]] || 0;
     $("score").textContent = (amTop ? b : a) + " - " + (amTop ? a : b);
     if(state.winner && !$("over").classList.contains("show")){
+      stopHeartbeat();
       $("overTitle").textContent = state.winner === me.uid ? "You win!" : (names[state.winner] || "They") + " win" + (state.winner === me.uid ? "" : "s") + "!";
       $("over").classList.add("show");
     }
